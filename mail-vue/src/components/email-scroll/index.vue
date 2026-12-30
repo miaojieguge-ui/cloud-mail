@@ -1,5 +1,5 @@
 <template>
-  <div class="email-container" :class="{ 'compact-mailbox': compactMailbox }">
+  <div class="email-container" :class="{ 'compact-mailbox': compactMailbox, 'mail-list-failed': loadError && !loading }">
     <div v-if="compactMailbox" class="mailbox-heading">
       <div class="mailbox-heading-row">
         <h1>{{ t(({email:'inbox', send:'sent', star:'starred'})[type] || 'allMail') }}</h1>
@@ -37,6 +37,10 @@
       </div>
     </div>
 
+    <div v-if="loadError && !loading" class="mail-list-error" role="alert">
+      <span>{{ t('mailListLoadFailed') }}</span>
+      <button type="button" class="cm-tool-button" @click="retryList">{{ t('retry') }}</button>
+    </div>
     <div ref="scroll" class="scroll">
       <UseVirtualList ref="scrollbarRef"
                         @scroll="onScroll"
@@ -154,7 +158,7 @@
             </div>
           </template>
         </UseVirtualList>
-      <skeletonBlock v-if="firstLoad && showFirstLoading"
+      <skeletonBlock v-if="firstLoad && showFirstLoading && !loadError"
                        :rows="20"
                        :showStar="showStar"
                        :accountShow="accountShow"
@@ -168,12 +172,12 @@
                        :showStatus="showStatus"
                        :showUserInfo="showUserInfo"
                        :type="type"/>
-      <div v-if="unreadOnly && !loading && !visibleEmails.length" class="compact-empty">
+      <div v-if="unreadOnly && !loadError && !loading && !visibleEmails.length" class="compact-empty">
         <Icon icon="lucide:mail-open" width="28" />
         <p>{{ t('noUnreadLoaded') }}</p>
         <button v-if="!noLoading" type="button" @click="loadData">{{ t('loadMoreMessages') }}</button>
       </div>
-      <div class="empty" v-else-if="noLoading && emailList.length === 0 && !loading">
+      <div class="empty" v-else-if="noLoading && !loadError && emailList.length === 0 && !loading">
         <el-empty :image-size="isMobile ? 120 : null" :description="$t('noMessagesFound')"/>
       </div>
     </div>
@@ -347,6 +351,8 @@ const settingStore = useSettingStore()
 const uiStore = useUiStore();
 const emailStore = useEmailStore();
 const loading = ref(false);
+const loadError = ref(false)
+let failedRefresh = false
 const followLoading = ref(false);
 const noLoading = ref(false);
 const emailList = reactive([])
@@ -511,7 +517,7 @@ watch(noLoading, (isNoLoading) => {
 
 // 监听是否到达底部
 watch(() => arrivedState.bottom, (isBottom) => {
-  if (isBottom && !loading.value) {
+  if (isBottom && !loading.value && !loadError.value) {
     loadData();
   }
 });
@@ -922,6 +928,7 @@ function getEmailList(refresh = false) {
   } else {
     followLoading.value = !refresh;
   }
+  loadError.value = false
   let start = Date.now();
 
   return props.getEmailList(emailId, queryParam.size).then(async data => {
@@ -954,6 +961,12 @@ function getEmailList(refresh = false) {
 
     total.value = data.total;
     return true;
+  }).catch(error => {
+    firstLoad.value = false
+    followLoading.value = false
+    loadError.value = true
+    failedRefresh = refresh
+    throw error
   }).finally(() => {
     reqLock = false
     if (queuedRefresh) {
@@ -1002,7 +1015,7 @@ watch(() => props.highlightText, () => {
 function refresh() {
   emit('refresh-before')
   if (props.skeleton) {
-    scrollbarRef.value.setScrollTop(0)
+    scrollbarRef.value?.setScrollTop(0)
   }
   checkAll.value = false;
   isIndeterminate.value = false;
@@ -1018,7 +1031,14 @@ function refreshList() {
 }
 
 function loadData() {
+  if (loadError.value) return
   getEmailList().catch(console.error)
+}
+function retryList() {
+  if (!loadError.value || reqLock) return
+  // Retry the original failed operation; leave already loaded messages intact.
+  if (failedRefresh || !emailList.length) refresh()
+  else getEmailList().catch(console.error)
 }
 
 
@@ -1554,4 +1574,11 @@ ul {
 .compact-empty { display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; padding:25px; color:var(--cm-text-muted); font-size:13px; }
 .compact-load-more { height:92px; display:grid; place-items:center; }
 @media(max-width:767px) { .compact-mail-row { grid-template-columns:18px 38px minmax(0,1fr) 28px; gap:12px; padding-left:14px; } .mail-avatar { width:38px; height:38px; } .compact-sender,.compact-snippet {font-size:12px;} }
+</style>
+
+<style scoped>
+.email-container.mail-list-failed { grid-template-rows: auto auto minmax(0,1fr); }
+.email-container.compact-mailbox.mail-list-failed { grid-template-rows: auto auto auto minmax(0,1fr); }
+.mail-list-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--cm-surface-raised); color: var(--cm-text); border-bottom: 1px solid var(--cm-divider); font-size: 13px; }
+.mail-list-error .cm-tool-button { min-height: 32px; }
 </style>

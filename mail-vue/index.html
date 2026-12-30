@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#F6F5F1" id="theme-color-meta">
   <meta name="description" content="An all-in-one email service platform powered by Cloudflare | 基于 Cloudflare 的一站式邮箱服务平台">
   <title>Cloud Mail</title>
-  <link rel="icon" href="/public/mail.png" type="image/png">
+  <link rel="icon" href="/mail.png" type="image/png">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script>
     let isDark = false;
@@ -44,6 +44,21 @@
     background: var(--cm-canvas, #1B1E1B);
   }
 
+  #startup-error[hidden] { display: none; }
+  #startup-error {
+    position: fixed; inset: 0; z-index: 501; display: grid; place-items: center;
+    padding: 20px; background: var(--cm-canvas, #F6F5F1);
+    color: var(--cm-text, #25282C);
+  }
+  #startup-error .startup-error-card {
+    width: min(420px, 100%); background: var(--cm-surface, #fff); border: 1px solid var(--cm-divider, #ddd);
+    border-radius: 16px; padding: 26px; text-align: center; display: grid; gap: 14px;
+    font: 14px/1.55 system-ui, sans-serif;
+  }
+  #startup-error h1 { font-size: 21px; margin: 0; }
+  #startup-error p { margin: 0; color: var(--cm-text-muted, #626860); }
+  #startup-retry { border: 0; border-radius: 8px; background: var(--cm-brand, #29332D); color: var(--cm-on-brand, #fff);
+    min-height: 40px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; }
   .loading-hide {
     pointer-events: none;
     opacity: 0;
@@ -142,7 +157,15 @@
     <div class="loading-progress" aria-hidden="true"></div>
   </div>
 </div>
+<section id="startup-error" hidden role="alert" aria-labelledby="startup-error-title">
+  <div class="startup-error-card">
+    <h1 id="startup-error-title">Cloud Mail could not start</h1>
+    <p id="startup-error-message">Check the connection and try again.</p>
+    <button type="button" id="startup-retry">Retry</button>
+  </div>
+</section>
 <div id="app"></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
+

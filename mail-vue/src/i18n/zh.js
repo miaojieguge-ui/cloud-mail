@@ -1,4 +1,11 @@
 const zh = {
+    settingsLoadFailed: '系统设置加载失败，请重试',
+    startupFailed: 'Cloud Mail 启动失败',
+    startupFailedHint: '暂时无法连接服务，请检查网络或稍后重试。',
+    retry: '重试',
+    mailListLoadFailed: '邮件列表加载失败，请重试',
+    bindEmailTitle: '注册邮箱',
+    bindEmailAction: '绑定',
     refresh: '刷新',
     changeSortOrder: '切换排序',
     clearUnusedKeys: '清理未使用的注册码',

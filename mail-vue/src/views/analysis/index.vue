@@ -161,19 +161,19 @@ const numberCount = reactive({
 
 
 const receiveData = useTransition(receiveTotal, {
-  duration: 1500,
+  duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500,
 })
 
 const sendData = useTransition(sendTotal, {
-  duration: 1500,
+  duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500,
 })
 
 const accountData = useTransition(accountTotal, {
-  duration: 1500,
+  duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500,
 })
 
 const userData = useTransition(userTotal, {
-  duration: 1500,
+  duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500,
 })
 
 const senderData = ref(null)
@@ -189,6 +189,7 @@ const emailColumnData = {
 }
 
 const topic = computed(() => getAdminChartTheme(uiStore.dark))
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const analysisRef = ref(null)
 const senderPieRef = ref(null)
 const increaseLineRef = ref(null)
@@ -202,6 +203,7 @@ let emailColumn = null
 let sendGauge = null
 let observer = null
 let lastWidth = 0
+let pieNarrow = null
 let active = false
 let mounted = true
 let requestPending = false
@@ -252,7 +254,15 @@ async function loadAnalysis() {
 const widthChange = debounce(() => {
   if (!active || !analysisRef.value) return
   const width = analysisRef.value.clientWidth
-  if (width !== lastWidth) initPicture()
+  if (width === lastWidth || !width) return
+  if (!senderPie || !increaseLine || !emailColumn || !sendGauge) {
+    initPicture()
+    return
+  }
+  lastWidth = width
+  const narrow = senderPieRef.value.clientWidth < 460
+  if (narrow !== pieNarrow) createSenderPie()
+  for (const chart of [senderPie, increaseLine, emailColumn, sendGauge]) chart.resize()
 }, 150)
 
 function disconnectCharts() {
@@ -262,6 +272,7 @@ function disconnectCharts() {
   for (const chart of [senderPie, increaseLine, emailColumn, sendGauge]) chart?.dispose()
   senderPie = increaseLine = emailColumn = sendGauge = null
   lastWidth = 0
+  pieNarrow = null
 }
 function connectCharts() {
   if (!active || analysisLoading.value || analysisError.value || !analysisRef.value) return
@@ -315,6 +326,7 @@ function createSenderPie() {
   }
   senderPie = echarts.init(senderPieRef.value)
   const narrow = senderPieRef.value.clientWidth < 460
+  pieNarrow = narrow
   let option = {
     tooltip: {
       trigger: 'item',
@@ -373,7 +385,7 @@ function createSenderPie() {
       }
     ]
   }
-  senderPie.setOption({ textStyle: { color: topic.value.color }, ...option })
+  senderPie.setOption({ animation: !reducedMotion, textStyle: { color: topic.value.color }, ...option })
 }
 
 function createIncreaseLine() {
@@ -517,7 +529,7 @@ function createIncreaseLine() {
       }
     ]
   };
-  increaseLine.setOption({ textStyle: { color: topic.value.color }, ...option });
+  increaseLine.setOption({ animation: !reducedMotion, textStyle: { color: topic.value.color }, ...option });
 
   let max = increaseLine.getModel().getComponent('yAxis', 0).axis.scale.getExtent()[1];
 
@@ -644,7 +656,7 @@ function createEmailColumnChart() {
     ]
   };
 
-  emailColumn.setOption({ textStyle: { color: topic.value.color }, ...option });
+  emailColumn.setOption({ animation: !reducedMotion, textStyle: { color: topic.value.color }, ...option });
 }
 
 function createSendGauge() {
@@ -715,7 +727,7 @@ function createSendGauge() {
     }],
     color: [topic.value.primary]
   };
-  sendGauge.setOption({ textStyle: { color: topic.value.color }, ...option });
+  sendGauge.setOption({ animation: !reducedMotion, textStyle: { color: topic.value.color }, ...option });
 }
 
 

@@ -55,7 +55,20 @@ export default defineConfig(({mode}) => {
             target: 'es2022',
             outDir: env.VITE_OUT_DIR || 'dist',
             emptyOutDir: true,
+            // Keep the dashboard engine out of ordinary routes and make its stable
+            // rendering/runtime code separately cacheable across UI-only releases.
+            rollupOptions: {
+                output: {
+                    onlyExplicitManualChunks: true,
+                    manualChunks(id) {
+                        const name = id.replaceAll('\\', '/')
+                        if (name.includes('/node_modules/zrender/')) return 'chart-renderer'
+                        if (name.includes('/node_modules/echarts/')) return 'chart-engine'
+                    }
+                }
+            },
             assetsInclude: ['**/*.json']
         }
     }
 })
+

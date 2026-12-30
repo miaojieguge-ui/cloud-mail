@@ -17,14 +17,14 @@
   </main>
 </template>
 <script setup>
-import account from '@/layout/account/index.vue'
 import MailboxWorkspace from '@/layout/mailbox/index.vue'
 import { Icon } from '@iconify/vue'
 import { useI18n } from 'vue-i18n'
 import { mailboxFromRoute } from '@/utils/mailbox-layout.js'
 import {useUiStore} from "@/store/ui.js";
 import {useSettingStore} from "@/store/setting.js";
-import {computed, watch} from "vue";
+import {computed, defineAsyncComponent, watch} from "vue";
+const account = defineAsyncComponent(() => import('@/layout/account/index.vue'))
 import { useRoute } from 'vue-router'
 import { hasPerm } from "@/perm/perm.js"
 

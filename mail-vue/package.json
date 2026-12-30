@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "test:mailbox": "node --test test/mailbox-layout.test.js",
     "test:compose": "node --test test/compose-draft.test.js",
-    "test:admin": "node --test test/admin-ui.test.js"
+    "test:admin": "node --test test/admin-ui.test.js",
+    "test:release": "node --test test/theme.test.cjs test/mailbox-layout.test.js test/compose-draft.test.js test/admin-ui.test.js test/release-readiness.test.js",
+    "test:build": "node --test test/build-budget.test.js"
   },
   "dependencies": {
     "@iconify/vue": "^4.3.0",

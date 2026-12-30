@@ -117,7 +117,7 @@ router.beforeEach((to, from, next) => {
     }
 
     if (token && to.path.startsWith('/login')) {
-        return next(from.path)
+        return next(from.path.startsWith('/login') ? '/inbox' : from.path)
     }
 
     if (to.name === 'content') {
@@ -140,22 +140,20 @@ function loadBackground(next) {
 
         const src = cvtR2Url(settingStore.settings.background);
 
-        const img = new Image();
-        img.src = src;
-
-        img.onload = () => {
+        const img = new Image()
+        let finished = false
+        const finish = () => {
+            if (finished) return
+            finished = true
+            clearTimeout(deadline)
+            img.onload = img.onerror = null
             next()
-        };
-
-        img.onerror = () => {
-            console.warn("背景图片加载失败:", img.src);
-            next()
-        };
-
-        setTimeout(() => {
-            console.warn("背景加载超时，已放行");
-            next()
-        }, 3000)
+        }
+        const deadline = setTimeout(finish, 3000)
+        img.onload = finish
+        img.onerror = finish
+        img.src = src
+        if (img.complete) finish()
 
     } else {
         next()

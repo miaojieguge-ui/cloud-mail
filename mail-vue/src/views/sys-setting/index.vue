@@ -4,7 +4,10 @@
       <loading/>
     </div>
     <header class="system-heading"><h1>{{ $t('SystemSettings') }}</h1></header>
-    <div v-if="!firstLoading" class="system-workspace">
+    <div v-if="settingsLoadError && !firstLoading" class="system-load-error" role="alert">
+      <el-empty :description="$t('settingsLoadFailed')"><el-button type="primary" @click="getSettings">{{ $t('retry') }}</el-button></el-empty>
+    </div>
+    <div v-else-if="!firstLoading" class="system-workspace">
       <nav class="system-nav" :aria-label="$t('settingsSections')">
         <button v-for="section in settingSections" :key="section.id" type="button"
                 :aria-current="activeSection === section.id ? 'true' : undefined"
@@ -934,7 +937,7 @@ Authorization: &lt;secret&gt;</pre>
 </template>
 
 <script setup>
-import {computed, defineOptions, nextTick, reactive, ref} from "vue";
+import {computed, defineOptions, nextTick, reactive, ref, watch} from "vue";
 import {deleteBackground, setBackground, setBlackList, settingQuery, settingSet} from "@/request/setting.js";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
@@ -957,9 +960,11 @@ defineOptions({
 
 const currentVersion = 'v3.6.1'
 const hasUpdate = ref(false)
-let getUpdateErrorCount = 1;
+let updateCheckPending = false
+let updateCheckTime = 0
 const {t, locale} = useI18n();
 const firstLoading = ref(true)
+const settingsLoadError = ref(false)
 const settingsScroll = ref(null)
 const activeSection = ref('website')
 const settingSections = [
@@ -1129,13 +1134,15 @@ const tgMsgTextOption = [{label: t('show'), value: 'show'}, {label: t('hide'), v
 const tgMsgLabelWidth = computed(() => locale.value === 'en' ? '120px' : '100px');
 
 getSettings()
-getUpdate()
+watch(activeSection, section => { if (section === 'about') getUpdate() })
 
 function maskSiteKey(value) {
   return value ? `${String(value).slice(0, 6)}******` : ''
 }
 
 function getSettings() {
+  if (settingsLoadError.value) firstLoading.value = true
+  settingsLoadError.value = false
   settingReady.value = false
   settingQuery().then(settingData => {
     setting.value = settingData
@@ -1157,6 +1164,9 @@ function getSettings() {
     nextTick(() => {
       settingReady.value = true
     })
+  }).catch(() => {
+    firstLoading.value = false
+    settingsLoadError.value = true
   })
 }
 
@@ -1212,17 +1222,16 @@ const resendList = computed(() => {
 });
 
 function getUpdate() {
-  if (getUpdateErrorCount > 5 || !getUpdateErrorCount) return
-  axios.get('https://api.github.com/repos/maillab/cloud-mail/releases/latest').then(({data}) => {
-    hasUpdate.value = data.name !== currentVersion
-    getUpdateErrorCount = 0
-  }).catch(e => {
-    getUpdateErrorCount++
-    setTimeout(() => {
-      getUpdate()
-    }, 2000)
-    console.error('检查更新失败：', e)
-  })
+  // Optional upstream version lookup only when About is viewed.
+  // Avoid a retry storm when GitHub is unavailable.
+  if (updateCheckPending || Date.now() - updateCheckTime < 60000) return
+  updateCheckPending = true
+  updateCheckTime = Date.now()
+  axios.get('https://api.github.com/repos/maillab/cloud-mail/releases/latest', {timeout: 4000}).then(({data}) => {
+    hasUpdate.value = Boolean(data?.name && data.name !== currentVersion)
+  }).catch(() => {
+    // The version check is informational and must not block settings.
+  }).finally(() => { updateCheckPending = false })
 }
 
 function saveAddVerifyCount() {
@@ -2349,4 +2358,8 @@ form .el-button {
   .card-title { padding: 14px; }
   .card-content { padding: 14px; }
 }
+</style>
+
+<style scoped>
+.system-load-error { flex: 1; min-height: 0; display: grid; place-items: center; }
 </style>
