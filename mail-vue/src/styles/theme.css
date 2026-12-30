@@ -1,0 +1,258 @@
+/*
+ * Cloud Mail V2.0 • Quiet Luxury
+ * Semantic tokens are kept separate from page-specific styles.
+ * Existing --el-* and legacy Cloud Mail aliases stay compatible.
+ */
+html:root {
+  color-scheme: light;
+  --cm-canvas: #F6F5F1;
+  --cm-surface: #FFFFFF;
+  --cm-surface-raised: #FCFBF8;
+  --cm-sidebar: #F0F0EA;
+  --cm-text: #25282C;
+  --cm-text-muted: #626860;
+  --cm-text-subtle: #666E64;
+  --cm-brand: #29332D;
+  --cm-brand-hover: #3C4A40;
+  --cm-brand-active: #1D2720;
+  --cm-on-brand: #FFFFFF;
+  --cm-sage: #748277;
+  --cm-selected: #E1E7DF;
+  --cm-hover: #ECEFE9;
+  --cm-border: #D8DAD2;
+  --cm-divider: #E7E5E0;
+  --cm-focus: #647B68;
+  --cm-focus-ring: rgba(100, 123, 104, .26);
+  --cm-overlay: rgba(37, 40, 44, .36);
+  --cm-search-hit: #F3E4B5;
+  --cm-radius-xs: 4px;
+  --cm-radius-sm: 8px;
+  --cm-radius-md: 12px;
+  --cm-radius-lg: 16px;
+  --cm-space-1: 4px;
+  --cm-space-2: 8px;
+  --cm-space-3: 12px;
+  --cm-space-4: 16px;
+  --cm-space-5: 24px;
+  --cm-space-6: 32px;
+  --cm-page-gutter: 24px;
+  --cm-sidebar-width: 260px;
+  --cm-header-height: 60px;
+  --cm-control-height: 36px;
+  --cm-duration-fast: 150ms;
+  --cm-duration: 200ms;
+  --cm-ease: cubic-bezier(.22, .61, .36, 1);
+  --cm-shadow-sm: 0 1px 2px rgba(37, 40, 44, .06);
+  --cm-shadow-md: 0 8px 28px rgba(37, 40, 44, .10);
+  --cm-font-family: Inter, "Helvetica Neue", Helvetica, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif;
+
+  /* Element Plus semantic aliases. */
+  --el-color-primary: var(--cm-brand);
+  --el-color-primary-rgb: 41, 51, 45;
+  --el-color-primary-dark-2: var(--cm-brand-active);
+  --el-color-primary-light-3: #53665A;
+  --el-color-primary-light-5: #748277;
+  --el-color-primary-light-7: #B9C5B9;
+  --el-color-primary-light-8: #D3DDD2;
+  --el-color-primary-light-9: var(--cm-selected);
+  --el-bg-color: var(--cm-surface);
+  --el-bg-color-page: var(--cm-canvas);
+  --el-bg-color-overlay: var(--cm-surface-raised);
+  --el-text-color-primary: var(--cm-text);
+  --el-text-color-regular: var(--cm-text-muted);
+  --el-text-color-secondary: var(--cm-text-subtle);
+  --el-text-color-placeholder: var(--cm-text-subtle);
+  --el-border-color: var(--cm-border);
+  --el-border-color-light: var(--cm-divider);
+  --el-border-color-lighter: #EEEDE8;
+  --el-border-color-extra-light: #F3F2EE;
+  --el-fill-color: var(--cm-hover);
+  --el-fill-color-light: #F1F2ED;
+  --el-fill-color-lighter: #F5F5F1;
+  --el-fill-color-extra-light: #FAF9F6;
+  --el-fill-color-blank: var(--cm-surface);
+  --el-border-radius-base: var(--cm-radius-sm);
+  --el-border-radius-small: var(--cm-radius-xs);
+  --el-border-radius-round: 20px;
+  --el-font-family: var(--cm-font-family);
+  --el-font-size-base: 14px;
+  --el-box-shadow-light: var(--cm-shadow-md);
+  --el-box-shadow-lighter: var(--cm-shadow-sm);
+  --el-mask-color: var(--cm-overlay);
+
+  /* Legacy tokens referenced by the existing mail pages. */
+  --extra-light-fill: var(--cm-surface-raised);
+  --settings-page-background: var(--cm-canvas);
+  --light-ill: var(--cm-hover);
+  --light-border: var(--cm-divider);
+  --header-actions-border: inset 0 -1px 0 0 var(--cm-divider);
+  --aside-backgound: var(--cm-sidebar);
+  --aside-menu-active-background: var(--cm-selected);
+  --aside-right-border: 1px 0 0 var(--cm-divider);
+  --loadding-background: rgba(246, 245, 241, .88);
+  --dark-border: #C6CCC3;
+  --base-fill: var(--cm-hover);
+  --regular-text-color: var(--cm-text-muted);
+  --light-border-color: var(--cm-divider);
+  --choose-account-background: var(--cm-selected);
+  --email-scroll-content-color: var(--cm-text-muted);
+  --search-hit-background: var(--cm-search-hit);
+  --email-hover-background: var(--cm-hover);
+  --email-right-click-background: var(--cm-selected);
+  --login-border: var(--cm-divider);
+  --form-desc-color: var(--cm-text-muted);
+  --login-switch-color: #455F4C;
+  --scrollbar-track-color: #AEB6AB;
+  --base-border-color: var(--cm-border);
+  --secondary-text-color: var(--cm-text-subtle);
+  --message-block-color: transparent;
+  --loading-hide-transition: opacity var(--cm-duration) var(--cm-ease);
+}
+
+html:root.dark {
+  color-scheme: dark;
+  --cm-canvas: #1B1E1B;
+  --cm-surface: #262B26;
+  --cm-surface-raised: #2E342E;
+  --cm-sidebar: #222722;
+  --cm-text: #EEF0E9;
+  --cm-text-muted: #BFC7BC;
+  --cm-text-subtle: #A8B3A5;
+  --cm-brand: #A9BFAA;
+  --cm-brand-hover: #BDCFBB;
+  --cm-brand-active: #94AD98;
+  --cm-on-brand: #203025;
+  --cm-sage: #8DA48E;
+  --cm-selected: #3A4A3D;
+  --cm-hover: #303A31;
+  --cm-border: #4D594E;
+  --cm-divider: #39443B;
+  --cm-focus: #B0C5B0;
+  --cm-focus-ring: rgba(176, 197, 176, .25);
+  --cm-overlay: rgba(0, 0, 0, .60);
+  --cm-search-hit: #77643C;
+  --cm-shadow-sm: 0 1px 2px rgba(0, 0, 0, .24);
+  --cm-shadow-md: 0 8px 28px rgba(0, 0, 0, .35);
+  --el-color-primary-rgb: 169, 191, 170;
+  --el-color-primary-light-3: #829A84;
+  --el-color-primary-light-5: #627B66;
+  --el-color-primary-light-7: #495C4C;
+  --el-color-primary-light-8: #3E5041;
+  --el-color-primary-light-9: var(--cm-selected);
+  --el-text-color-placeholder: #A0AC9F;
+  --el-border-color-lighter: #333D35;
+  --el-border-color-extra-light: #303832;
+  --el-fill-color-light: #303A31;
+  --el-fill-color-lighter: #2C352D;
+  --el-fill-color-extra-light: #29312A;
+  --loadding-background: rgba(27, 30, 27, .88);
+  --dark-border: #637266;
+  --login-switch-color: #B0C5B0;
+  --scrollbar-track-color: #68766A;
+  --message-block-color: rgba(238, 240, 233, .04);
+}
+
+/* Apply consistent keyboard focus without suppressing native form behaviour. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--cm-focus);
+  outline-offset: 3px;
+}
+
+/* Component tokens, not arbitrary layout overrides. */
+html:root .el-button {
+  --el-button-border-radius: var(--cm-radius-sm);
+  border-radius: var(--cm-radius-sm);
+  font-weight: 500;
+  transition: background-color var(--cm-duration-fast) var(--cm-ease),
+    border-color var(--cm-duration-fast) var(--cm-ease), color var(--cm-duration-fast) var(--cm-ease);
+}
+html:root .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  --el-button-bg-color: var(--cm-brand);
+  --el-button-border-color: var(--cm-brand);
+  --el-button-text-color: var(--cm-on-brand);
+  --el-button-hover-bg-color: var(--cm-brand-hover);
+  --el-button-hover-border-color: var(--cm-brand-hover);
+  --el-button-hover-text-color: var(--cm-on-brand);
+  --el-button-active-bg-color: var(--cm-brand-active);
+  --el-button-active-border-color: var(--cm-brand-active);
+  --el-button-active-text-color: var(--cm-on-brand);
+}
+html:root .el-button--primary.is-plain {
+  --el-button-bg-color: var(--cm-selected);
+  --el-button-text-color: var(--cm-text);
+  --el-button-border-color: var(--cm-border);
+  --el-button-hover-text-color: var(--cm-on-brand);
+  --el-button-active-text-color: var(--cm-on-brand);
+}
+html:root .el-button.is-circle { border-radius: 50%; }
+html:root .el-button.is-round { border-radius: 20px; }
+
+html:root .el-input__wrapper,
+html:root .el-select__wrapper,
+html:root .el-textarea__inner,
+html:root .el-input-tag__wrapper,
+html:root .el-date-editor.el-input__wrapper {
+  border-radius: var(--cm-radius-sm);
+  transition: box-shadow var(--cm-duration-fast) var(--cm-ease);
+}
+html:root .el-card {
+  --el-card-border-color: var(--cm-divider);
+  --el-card-border-radius: var(--cm-radius-md);
+  --el-card-bg-color: var(--cm-surface);
+}
+html:root .el-dialog {
+  --el-dialog-border-radius: var(--cm-radius-lg);
+  --el-dialog-bg-color: var(--cm-surface);
+}
+html:root .el-message-box {
+  --el-messagebox-border-radius: var(--cm-radius-md);
+}
+html:root .el-popover.el-popper,
+html:root .el-dropdown__popper,
+html:root .el-select__popper {
+  border-radius: var(--cm-radius-md);
+}
+html:root .el-table {
+  --el-table-header-bg-color: var(--cm-surface-raised);
+  --el-table-row-hover-bg-color: var(--cm-hover);
+  --el-table-border-color: var(--cm-divider);
+  --el-table-text-color: var(--cm-text);
+  --el-table-header-text-color: var(--cm-text-muted);
+}
+html:root .el-table th.el-table__cell { font-weight: 600; }
+html:root .el-menu { --el-menu-hover-bg-color: var(--cm-hover); }
+html:root .el-tag { --el-tag-border-radius: var(--cm-radius-xs); }
+html:root .el-notification { border-radius: var(--cm-radius-md); }
+html:root #nprogress .bar { background: var(--cm-brand); }
+html:root #nprogress .peg { box-shadow: none; }
+
+/* Reusable foundations for subsequent page refactors. */
+.cm-page { min-width: 0; padding: var(--cm-page-gutter); background: var(--cm-canvas); }
+.cm-panel {
+  min-width: 0;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-divider);
+  border-radius: var(--cm-radius-lg);
+}
+.cm-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cm-space-3);
+  padding: var(--cm-space-4) var(--cm-space-5);
+  border-bottom: 1px solid var(--cm-divider);
+}
+.cm-section-title { font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--cm-text); }
+.cm-muted { color: var(--cm-text-muted); }
+
+@media (max-width: 1024px) {
+  html:root { --cm-page-gutter: 20px; }
+}
+@media (max-width: 767px) {
+  html:root { --cm-page-gutter: 12px; --cm-header-height: 50px; --cm-control-height: 40px; }
+  .cm-panel-header { padding: var(--cm-space-3) var(--cm-space-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root { --cm-duration: 0ms; --cm-duration-fast: 0ms; }
+}

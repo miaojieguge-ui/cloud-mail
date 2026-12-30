@@ -42,10 +42,9 @@ function changeDark(nextIsDark) {
 
   const root = document.documentElement
   root.classList.toggle('dark', nextIsDark)
-  const isMobile = !window.matchMedia("(pointer: fine) and (hover: hover)").matches
   document.getElementById('theme-color-meta')?.setAttribute(
     'content',
-    nextIsDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#191A23' : '#F1F1F1')
+    nextIsDark ? '#1B1E1B' : '#F6F5F1'
   )
   uiStore.dark = nextIsDark
 }
@@ -64,7 +63,7 @@ function changeDark(nextIsDark) {
   min-width: 0;
   padding: 8px;
   border: 1px solid var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--cm-radius-md);
   cursor: pointer;
 
   &:hover,
@@ -86,15 +85,15 @@ function changeDark(nextIsDark) {
   display: flex;
   aspect-ratio: 1.6;
   overflow: hidden;
-  border: 1px solid #dfe1e5;
+  border: 1px solid #E7E5E0;
   border-radius: 4px;
-  background: #ffffff;
+  background: #FFFFFF;
 
   i {
     display: block;
     height: 6px;
     border-radius: 2px;
-    background: #e2e4e8;
+    background: #DDE2D9;
   }
 
   .preview-sidebar {
@@ -103,10 +102,10 @@ function changeDark(nextIsDark) {
     gap: 8px;
     width: 28%;
     padding: 12px 6px;
-    background: #f0f1f3;
+    background: #F0F0EA;
 
     i:first-child {
-      background: #91caff;
+      background: #748277;
     }
   }
 
@@ -123,18 +122,18 @@ function changeDark(nextIsDark) {
   }
 
   &.preview-dark {
-    background: #202124;
-    border-color: #45474b;
+    background: #262B26;
+    border-color: #4D594E;
 
     i {
-      background: #505359;
+      background: #627B66;
     }
 
     .preview-sidebar {
-      background: #303236;
+      background: #222722;
 
       i:first-child {
-        background: #409eff;
+        background: #A9BFAA;
       }
     }
   }
