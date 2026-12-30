@@ -1,6 +1,8 @@
 <template>
-  <div class="email-list-box">
-    <emailScroll ref="sysEmailScroll"
+  <div class="email-list-box cm-admin-layout">
+    <section class="cm-admin-panel">
+      <header class="cm-admin-heading"><h1>{{ $t('allMail') }}</h1><button type="button" class="cm-tool-button cm-destructive" @click="openBathDelete"><Icon icon="lucide:eraser" width="17"/>{{ $t('clearEmail') }}</button></header>
+    <emailScroll class="cm-admin-body" ref="sysEmailScroll"
                  :get-emailList="getEmailList"
                  :email-delete="allEmailDelete"
                  :star-add="starAdd"
@@ -19,11 +21,9 @@
                  :type="'all-email'"
 
     >
-      <template #first>
-        <Icon class="icon" icon="fluent:broom-sparkle-16-regular" width="22" height="22" @click="openBathDelete"/>
-      </template>
     </emailScroll>
-    <el-dialog v-model="showBathDelete" :title="$t('clearEmail')" width="335"
+    </section>
+    <el-dialog class="cm-admin-dialog" v-model="showBathDelete" :title="$t('clearEmail')" width="335"
                @closed="closedClear">
       <div class="clear-email">
         <el-input v-model="clearParams.sendName" :placeholder="$t('sender')" @keyup.enter="batchDelete"/>

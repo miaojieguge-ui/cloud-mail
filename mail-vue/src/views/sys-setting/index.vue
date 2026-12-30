@@ -3,11 +3,18 @@
     <div class="loading" :class="firstLoading ? 'loading-show' : 'loading-hide'">
       <loading/>
     </div>
-    <el-scrollbar class="scroll" v-if="!firstLoading">
+    <header class="system-heading"><h1>{{ $t('SystemSettings') }}</h1></header>
+    <div v-if="!firstLoading" class="system-workspace">
+      <nav class="system-nav" :aria-label="$t('settingsSections')">
+        <button v-for="section in settingSections" :key="section.id" type="button"
+                :aria-current="activeSection === section.id ? 'true' : undefined"
+                @click="scrollToSection(section.id)">{{ section.label || $t(section.key) }}</button>
+      </nav>
+      <el-scrollbar ref="settingsScroll" class="scroll system-scroll" @scroll="updateActiveSection">
       <div class="scroll-body">
         <div class="card-grid">
           <!-- Basic Settings Card -->
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="website">
             <div class="card-title">{{ $t('websiteSetting') }}</div>
             <div class="card-content">
               <div class="setting-item">
@@ -87,7 +94,7 @@
           </div>
 
           <!-- Personalization Settings Card -->
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="customization">
             <div class="card-title">{{ $t('customization') }}</div>
             <div class="card-content">
               <div class="setting-item">
@@ -136,7 +143,7 @@
           </div>
 
           <!-- Email Sending Settings Card -->
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="email">
             <div class="card-title">{{ $t('emailSetting') }}</div>
             <div class="card-content">
               <div class="setting-item">
@@ -220,7 +227,7 @@
             </div>
           </div>
 
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="push">
             <div class="card-title">{{ $t('emailPush') }}</div>
             <div class="card-content">
               <div class="setting-item">
@@ -263,7 +270,7 @@
           </div>
 
           <!-- Object Storage Card -->
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="storage">
             <div class="card-title">{{ $t('oss') }}</div>
             <div class="card-content">
               <div class="setting-item">
@@ -290,7 +297,7 @@
           </div>
 
           <!-- Turnstile Verification Card -->
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="verification">
             <div class="card-title">{{ $t('turnstileSetting') }}</div>
             <div class="card-content">
               <div class="setting-item">
@@ -371,7 +378,7 @@
             </div>
           </div>
 
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="notice">
             <div class="card-title">{{ $t('noticeTitle') }}</div>
             <div class="card-content">
               <div class="setting-item">
@@ -394,7 +401,7 @@
             </div>
           </div>
 
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="workers-ai">
             <div class="card-title">Workers AI</div>
             <div class="card-content">
               <div class="setting-item">
@@ -416,7 +423,7 @@
           </div>
 
           <!-- OAuth Login Card -->
-          <div class="settings-card">
+          <div class="settings-card" data-settings-section="oauth">
             <div class="card-title">{{ $t('oauthLogin') }}</div>
             <div class="card-content">
               <div class="setting-item" v-for="p in oauthPlatforms" :key="p.key">
@@ -435,7 +442,7 @@
             </div>
           </div>
 
-          <div class="settings-card about">
+          <div class="settings-card about" data-settings-section="about">
             <div class="card-title">{{ $t('about') }}</div>
             <div class="card-content">
               <div class="concerning-item">
@@ -490,13 +497,13 @@
       </div>
 
       <!-- Dialogs remain the same -->
-      <el-dialog v-model="editTitleShow" :title="$t('changeTitle')" width="340" @closed="editTitle = setting.title">
+      <el-dialog class="cm-admin-dialog" v-model="editTitleShow" :title="$t('changeTitle')" width="340" @closed="editTitle = setting.title">
         <form @submit.prevent>
           <el-input type="text" :placeholder="$t('websiteTitle')" v-model="editTitle" @keyup.enter="saveTitle"/>
           <el-button type="primary" :loading="settingLoading" @click="saveTitle">{{ $t('save') }}</el-button>
         </form>
       </el-dialog>
-      <el-dialog v-model="resendTokenFormShow" :title="$t('resendToken')" width="340" @closed="cleanResendTokenForm">
+      <el-dialog class="cm-admin-dialog" v-model="resendTokenFormShow" :title="$t('resendToken')" width="340" @closed="cleanResendTokenForm">
         <form @submit.prevent>
           <el-select style="margin-bottom: 15px" v-model="resendTokenForm.domain" placeholder="Select">
             <el-option
@@ -510,7 +517,7 @@
           <el-button type="primary" :loading="settingLoading" @click="saveResendToken">{{ $t('save') }}</el-button>
         </form>
       </el-dialog>
-      <el-dialog v-model="turnstileShow" :title="$t('addTurnstileSecret')" width="340"
+      <el-dialog class="cm-admin-dialog" v-model="turnstileShow" :title="$t('addTurnstileSecret')" width="340"
                  @closed="turnstileForm.secretKey = '';turnstileForm.siteKey = ''">
         <form @submit.prevent>
           <el-input type="text" placeholder="Site key" v-model="turnstileForm.siteKey" @keyup.enter="saveTurnstileKey"/>
@@ -518,7 +525,7 @@
           <el-button type="primary" :loading="settingLoading" @click="saveTurnstileKey">{{ $t('save') }}</el-button>
         </form>
       </el-dialog>
-      <el-dialog v-model="oauthSettingShow" :title="$t('oauthSetting') + ' - ' + oauthForm.label" width="340"
+      <el-dialog class="cm-admin-dialog" v-model="oauthSettingShow" :title="$t('oauthSetting') + ' - ' + oauthForm.label" width="340"
                  @closed="oauthForm.clientId = ''; oauthForm.clientSecret = ''; oauthForm.switch = 1">
         <div class="dialog-content">
           <el-input type="text" :placeholder="$t('clientId')" v-model="oauthForm.clientId"/>
@@ -534,7 +541,7 @@
       </el-dialog>
       <el-dialog
           v-model="showSetBackground"
-          class="cut-dialog"
+          class="cut-dialog cm-admin-dialog"
           @closed="closedSetBackground"
       >
         <template #header>
@@ -570,7 +577,7 @@
       </el-dialog>
       <el-dialog
           v-model="tgSettingShow"
-          class="forward-dialog"
+          class="forward-dialog cm-admin-dialog"
       >
         <template #header>
           <div class="forward-head">
@@ -631,7 +638,7 @@
       </el-dialog>
       <el-dialog
           v-model="thirdEmailShow"
-          class="forward-dialog"
+          class="forward-dialog cm-admin-dialog"
       >
         <template #header>
           <div class="forward-head">
@@ -657,7 +664,7 @@
       </el-dialog>
       <el-dialog
           v-model="webhookShow"
-          class="forward-dialog"
+          class="forward-dialog cm-admin-dialog"
           @closed="webhookFormatShow = false"
       >
         <template #header>
@@ -699,7 +706,7 @@ Authorization: &lt;secret&gt;</pre>
       </el-dialog>
       <el-dialog
           v-model="forwardRulesShow"
-          class="forward-dialog"
+          class="forward-dialog cm-admin-dialog"
       >
         <template #header>
           <div class="forward-head">
@@ -725,7 +732,7 @@ Authorization: &lt;secret&gt;</pre>
           </div>
         </template>
       </el-dialog>
-      <el-dialog class="resend-table" v-model="showResendList" :title="$t('resendTokenList')">
+      <el-dialog class="resend-table cm-admin-dialog" v-model="showResendList" :title="$t('resendTokenList')">
         <el-table :data="resendList">
           <el-table-column :min-width="emailColumnWidth" property="key" :label="$t('domain')"
                            :show-overflow-tooltip="true"/>
@@ -733,7 +740,7 @@ Authorization: &lt;secret&gt;</pre>
                            :show-overflow-tooltip="true"/>
         </el-table>
       </el-dialog>
-      <el-dialog v-model="regVerifyCountShow" :title="$t('rulesVerifyTitle',{count: regVerifyCount})"
+      <el-dialog class="cm-admin-dialog" v-model="regVerifyCountShow" :title="$t('rulesVerifyTitle',{count: regVerifyCount})"
                  @closed="regVerifyCount = setting.regVerifyCount">
         <form @submit.prevent>
           <el-input-number type="text" v-model="regVerifyCount" :min="1" @keyup.enter="saveRegVerifyCount">
@@ -741,21 +748,21 @@ Authorization: &lt;secret&gt;</pre>
           <el-button type="primary" :loading="settingLoading" @click="saveRegVerifyCount">{{ $t('save') }}</el-button>
         </form>
       </el-dialog>
-      <el-dialog v-model="loginVerifyCountShow" :title="$t('rulesVerifyTitle',{count: loginVerifyCount})"
+      <el-dialog class="cm-admin-dialog" v-model="loginVerifyCountShow" :title="$t('rulesVerifyTitle',{count: loginVerifyCount})"
                  @closed="loginVerifyCount = setting.loginVerifyCount">
         <form @submit.prevent="saveLoginVerifyCount">
           <el-input-number v-model="loginVerifyCount" :min="1" :precision="0"/>
           <el-button native-type="submit" type="primary" :loading="settingLoading">{{ $t('save') }}</el-button>
         </form>
       </el-dialog>
-      <el-dialog v-model="addVerifyCountShow" :title="$t('rulesVerifyTitle',{count: addVerifyCount})"
+      <el-dialog class="cm-admin-dialog" v-model="addVerifyCountShow" :title="$t('rulesVerifyTitle',{count: addVerifyCount})"
                  @closed="addVerifyCount = setting.addVerifyCount">
         <form @submit.prevent>
           <el-input-number type="text" v-model="addVerifyCount" :min="1" @keyup.enter="saveAddVerifyCount"/>
           <el-button type="primary" :loading="settingLoading" @click="saveAddVerifyCount">{{ $t('save') }}</el-button>
         </form>
       </el-dialog>
-      <el-dialog top="5vh" v-model="noticePopupShow" :title="$t('noticePopup')" class="notice-popup"
+      <el-dialog top="5vh" v-model="noticePopupShow" :title="$t('noticePopup')" class="notice-popup cm-admin-dialog"
                  @closed="resetNoticeForm">
         <form @submit.prevent>
           <el-input v-model="noticeForm.noticeTitle" :placeholder="t('titleDesc')" @keyup.enter="saveNoticePopup"/>
@@ -828,7 +835,7 @@ Authorization: &lt;secret&gt;</pre>
           </div>
         </template>
       </el-dialog>
-      <el-dialog v-model="addS3Show" :title="t('s3Configuration')" width="340" @closed="resetAddS3Form">
+      <el-dialog class="cm-admin-dialog" v-model="addS3Show" :title="t('s3Configuration')" width="340" @closed="resetAddS3Form">
         <form @submit.prevent>
           <el-input class="dialog-input" type="text" placeholder="Bucket" v-model="s3.bucket" @keyup.enter="saveS3"/>
           <el-input class="dialog-input" type="text" placeholder="Endpoint" v-model="s3.endpoint" @keyup.enter="saveS3"/>
@@ -852,7 +859,7 @@ Authorization: &lt;secret&gt;</pre>
           </div>
         </form>
       </el-dialog>
-      <el-dialog v-model="emailPrefixShow" :title="t('emailPrefix')"  @closed="resetEmailPrefix"  >
+      <el-dialog class="cm-admin-dialog" v-model="emailPrefixShow" :title="t('emailPrefix')"  @closed="resetEmailPrefix"  >
         <div class="email-prefix">
           <div>{{ t('atLeast') }}</div>
           <el-input-number v-model="minEmailPrefix" :min="1" :max="20" style="width: 150px" @keyup.enter="saveEmailPrefix" >
@@ -867,7 +874,7 @@ Authorization: &lt;secret&gt;</pre>
         </div>
         <el-button type="primary" style="width: 100%;" :loading="settingLoading" @click="saveEmailPrefix">{{ $t('save') }}</el-button>
       </el-dialog>
-      <el-dialog v-model="blackFormShow" class="forward-dialog" @closed="resetBlackList">
+      <el-dialog v-model="blackFormShow" class="forward-dialog cm-admin-dialog" @closed="resetBlackList">
         <template #header>
           <div class="forward-head">
             <span class="forward-set-title">{{ $t('blackList') }}</span>
@@ -889,7 +896,7 @@ Authorization: &lt;secret&gt;</pre>
         </el-form>
         <el-button type="primary" style="width: 100%;" :loading="settingLoading" @click="saveBlackList">{{ $t('save') }}</el-button>
       </el-dialog>
-      <el-dialog v-model="autoCleanShow" :title="t('autoClean')" class="forward-dialog" @closed="resetAutoClean">
+      <el-dialog v-model="autoCleanShow" :title="t('autoClean')" class="forward-dialog cm-admin-dialog" @closed="resetAutoClean">
         <el-form>
           <el-form-item :label="t('autoCleanDays')" label-position="top">
             <el-input-number v-model="autoCleanDays" :min="0" :max="3650" style="width: 100%"/>
@@ -905,7 +912,7 @@ Authorization: &lt;secret&gt;</pre>
         </el-form>
         <el-button type="primary" style="width: 100%;" :loading="settingLoading" @click="saveAutoClean">{{ $t('save') }}</el-button>
       </el-dialog>
-      <el-dialog v-model="aiCodeFilterShow" class="forward-dialog" @closed="resetAiCodeFilter">
+      <el-dialog v-model="aiCodeFilterShow" class="forward-dialog cm-admin-dialog" @closed="resetAiCodeFilter">
         <template #header>
           <div class="forward-head">
             <span class="forward-set-title">{{ $t('codeRecognitionRules') }}</span>
@@ -922,6 +929,7 @@ Authorization: &lt;secret&gt;</pre>
         <el-button type="primary" style="width: 100%;" :loading="settingLoading" @click="saveAiCodeFilter">{{ $t('save') }}</el-button>
       </el-dialog>
     </el-scrollbar>
+    </div>
   </div>
 </template>
 
@@ -952,6 +960,42 @@ const hasUpdate = ref(false)
 let getUpdateErrorCount = 1;
 const {t, locale} = useI18n();
 const firstLoading = ref(true)
+const settingsScroll = ref(null)
+const activeSection = ref('website')
+const settingSections = [
+  {id: 'website', key: 'websiteSetting'},
+  {id: 'customization', key: 'customization'},
+  {id: 'email', key: 'emailSetting'},
+  {id: 'push', key: 'emailPush'},
+  {id: 'storage', key: 'oss'},
+  {id: 'verification', key: 'turnstileSetting'},
+  {id: 'notice', key: 'noticeTitle'},
+  {id: 'workers-ai', label: 'Workers AI'},
+  {id: 'oauth', key: 'oauthLogin'},
+  {id: 'about', key: 'about'}
+]
+function scrollToSection(id) {
+  const wrap = settingsScroll.value?.wrapRef
+  const card = wrap?.querySelector(`[data-settings-section="${id}"]`)
+  if (!card) return
+  settingsScroll.value.setScrollTop(card.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop)
+  activeSection.value = id
+}
+function updateActiveSection() {
+  const wrap = settingsScroll.value?.wrapRef
+  if (!wrap) return
+  const top = wrap.getBoundingClientRect().top
+  const cards = [...wrap.querySelectorAll('[data-settings-section]')]
+  if (wrap.scrollHeight - wrap.clientHeight - wrap.scrollTop < 3 && wrap.scrollTop > 0) {
+    activeSection.value = cards.at(-1)?.dataset.settingsSection || 'website'
+    return
+  }
+  let visible = cards[0]
+  for (const card of cards) {
+    if (card.getBoundingClientRect().top <= top + 32) visible = card
+  }
+  if (visible) activeSection.value = visible.dataset.settingsSection
+}
 const settingReady = ref(false)
 const backgroundImage = ref('')
 const localUpShow = ref(false)
@@ -2270,5 +2314,39 @@ form .el-button {
 
 <style>
 .el-popper.is-dark {
+}
+</style>
+
+
+<style scoped>
+.settings-container { display: flex; flex-direction: column; padding: 12px 12px 12px 0; gap: 12px; }
+.system-heading { padding: 7px 12px 2px; flex-shrink: 0; }
+.system-heading h1 { font-size: 24px; font-weight: 650; letter-spacing: -.4px; margin: 0; color: var(--cm-text); }
+.system-workspace { min-height: 0; min-width: 0; flex: 1; display: grid; grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); gap: 14px; }
+.system-nav { background: var(--cm-surface); border: 1px solid var(--cm-divider); border-radius: var(--cm-radius-lg); padding: 8px; align-self: start; display: flex; flex-direction: column; gap: 3px; max-height: 100%; overflow: auto; min-width: 0; }
+.system-nav button { border: 0; background: transparent; color: var(--cm-text-muted); text-align: left; border-radius: var(--cm-radius-sm); padding: 11px 12px; font-size: 13px; cursor: pointer; }
+.system-nav button:hover { background: var(--cm-hover); color: var(--cm-text); }
+.system-nav button[aria-current="true"] { background: var(--cm-selected); color: var(--cm-text); font-weight: 650; }
+.system-scroll { min-width: 0; min-height: 0; height: 100%; }
+.system-scroll :deep(.el-scrollbar__view) { height: auto; min-height: 100%; }
+.card-grid { padding: 0 6px 14px 0; gap: 14px; align-items: stretch; width: 100%; max-width: 920px; margin: 0 auto; }
+.settings-card { background: var(--cm-surface); border: 1px solid var(--cm-divider); border-radius: var(--cm-radius-lg); max-width: none; min-width: 0; }
+.card-title { background: var(--cm-surface-raised); color: var(--cm-text); font-size: 16px; padding: 16px 20px; border-color: var(--cm-divider); font-weight: 650; }
+.card-content { padding: 18px 20px; gap: 15px; }
+.setting-item > div { min-width: 0; overflow-wrap: anywhere; }
+.settings-container :deep(.el-switch), .settings-container :deep(.el-switch.is-checked) { --el-switch-on-color: var(--cm-brand); --el-switch-off-color: var(--cm-border); }
+@media (max-width: 880px) {
+  .system-workspace { display: flex; flex-direction: column; gap: 10px; }
+  .system-nav { flex-direction: row; align-self: stretch; max-height: none; flex-shrink: 0; overflow-x: auto; padding: 5px; }
+  .system-nav button { flex-shrink: 0; white-space: nowrap; }
+  .system-scroll { flex: 1; }
+}
+@media (max-width: 767px) {
+  .settings-container { padding: 10px; gap: 8px; }
+  .system-heading { padding: 4px; }
+  .system-heading h1 { font-size: 20px; }
+  .card-grid { padding-right: 0; gap: 10px; }
+  .card-title { padding: 14px; }
+  .card-content { padding: 14px; }
 }
 </style>

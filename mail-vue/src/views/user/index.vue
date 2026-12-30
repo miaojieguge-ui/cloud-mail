@@ -1,31 +1,29 @@
 <template>
-  <div class="user-box">
-    <div class="header-actions">
-      <Icon class="icon" icon="ion:add-outline" width="23" height="23" @click="openAdd"/>
-      <div class="search">
-        <el-input
-            v-model="params.email"
-            class="search-input"
-            :placeholder="$t('searchByEmail')"
-        >
-        </el-input>
+  <div class="user-box cm-admin-layout">
+    <section class="cm-admin-panel" ref="adminPanelRef">
+      <header class="cm-admin-heading">
+        <div><h1>{{ $t('allUsers') }}</h1><span class="cm-heading-meta">{{ $t('emailCount', {total}) }}</span></div>
+        <el-button type="primary" @click="openAdd"><Icon class="cm-action-icon" icon="lucide:plus" width="17"/>{{ $t('addUser') }}</el-button>
+      </header>
+      <div class="header-actions cm-admin-toolbar">
+        <div class="search cm-search-field">
+          <el-input v-model="params.email" :aria-label="$t('searchByEmail')" :placeholder="$t('searchByEmail')" @keyup.enter="search">
+            <template #prefix><Icon icon="lucide:search" width="17"/></template>
+          </el-input>
+        </div>
+        <el-select v-model="params.status" :aria-label="$t('tabStatus')" class="status-select" :style="`width: ${locale === 'en' ? 110 : 90 }px`">
+          <el-option :key="-1" :label="$t('all')" :value="-1"/>
+          <el-option :key="0" :label="$t('active')" :value="0"/>
+          <el-option :key="1" :label="$t('banned')" :value="1"/>
+          <el-option :key="-2" :label="$t('deleted')" :value="-2"/>
+        </el-select>
+        <button type="button" class="cm-tool-button" @click="search">{{ $t('search') }}</button>
+        <span class="cm-toolbar-spacer"/>
+        <button type="button" class="cm-tool-button cm-icon-only" :title="$t('changeSortOrder')" :aria-label="$t('changeSortOrder')" :aria-pressed="params.timeSort === 1" @click="changeTimeSort"><Icon :icon="params.timeSort === 1 ? 'lucide:arrow-up-wide-narrow' : 'lucide:arrow-down-wide-narrow'" width="18"/></button>
+        <button type="button" class="cm-tool-button cm-icon-only" :title="$t('refresh')" :aria-label="$t('refresh')" @click="refresh"><Icon icon="lucide:refresh-cw" width="17"/></button>
+        <button type="button" class="cm-tool-button cm-icon-only cm-destructive" :title="$t('delete')" :aria-label="$t('delete')" @click="delUser"><Icon icon="lucide:trash-2" width="17"/></button>
       </div>
-      <el-select v-model="params.status" placeholder="Select" class="status-select"
-                 :style="`width: ${locale === 'en' ? 95 : 80 }px`">
-        <el-option :key="-1" :label="$t('all')" :value="-1"/>
-        <el-option :key="0" :label="$t('active')" :value="0"/>
-        <el-option :key="1" :label="$t('banned')" :value="1"/>
-        <el-option :key="-2" :label="$t('deleted')" :value="-2"/>
-      </el-select>
-      <Icon class="icon" icon="iconoir:search" @click="search" width="20" height="20"/>
-      <Icon class="icon" @click="changeTimeSort" icon="material-symbols-light:timer-arrow-down-outline"
-            v-if="params.timeSort === 1" width="28" height="28"/>
-      <Icon class="icon" @click="changeTimeSort" icon="material-symbols-light:timer-arrow-up-outline" v-else width="28"
-            height="28"/>
-      <Icon class="icon" icon="ion:reload" width="18" height="18" @click="refresh"/>
-      <Icon class="icon" icon="uiw:delete" width="16" height="16" @click="delUser"/>
-    </div>
-    <el-scrollbar ref="scrollbarRef" class="scrollbar">
+    <el-scrollbar ref="scrollbarRef" class="cm-admin-body scrollbar">
       <div>
         <div class="loading" :class="tableLoading ? 'loading-show' : 'loading-hide'"
              :style="first ? 'background: transparent' : ''">
@@ -143,7 +141,8 @@
         </div>
       </div>
     </el-scrollbar>
-    <el-dialog class="dialog" v-model="setPwdShow" :title="$t('changePassword')" @closed="resetUserForm">
+    </section>
+    <el-dialog class="dialog cm-admin-dialog" v-model="setPwdShow" :title="$t('changePassword')" @closed="resetUserForm">
       <div class="dialog-box">
         <el-input v-model="userForm.password" type="password" :placeholder="$t('newPassword')" autocomplete="off" @keyup.enter="updatePwd">
         </el-input>
@@ -152,7 +151,7 @@
         </el-button>
       </div>
     </el-dialog>
-    <el-dialog class="dialog" v-model="setTypeShow" :title="$t('changePerm')" @closed="resetUserForm">
+    <el-dialog class="dialog cm-admin-dialog" v-model="setTypeShow" :title="$t('changePerm')" @closed="resetUserForm">
       <div class="dialog-box">
         <el-input disabled :model-value="$t('admin')" v-if="userForm.type === 0"/>
         <el-select v-else v-model="userForm.type" placeholder="Select">
@@ -163,7 +162,7 @@
         </el-button>
       </div>
     </el-dialog>
-    <el-dialog v-model="showAdd" :title="$t('addUser')" @closed="resetAddForm">
+    <el-dialog class="cm-admin-dialog" v-model="showAdd" :title="$t('addUser')" @closed="resetAddForm">
       <div class="container">
         <el-input v-model="addForm.email" type="text" :placeholder="$t('emailAccount')" autocomplete="off" @keyup.enter="submit">
           <template #append>
@@ -199,7 +198,7 @@
         </el-button>
       </div>
     </el-dialog>
-    <el-dialog class="account-dialog" v-model="accountShow" :title="t('userAccount')" @closed="resetAccountList" >
+    <el-dialog class="account-dialog cm-admin-dialog" v-model="accountShow" :title="t('userAccount')" @closed="resetAccountList" >
       <el-table :data="accountList" style="height: 480px" v-loading="accountLoading" element-loading-background="transparent" :empty-text="accountLoading ? '' : null">
         <el-table-column property="email" :label="t('emailAccount')" >
           <template #default="props">
@@ -237,7 +236,7 @@
         />
       </div>
     </el-dialog>
-    <el-dialog class="account-dialog" v-model="detailsShow" :title="t('userDetails')"  >
+    <el-dialog class="account-dialog cm-admin-dialog" v-model="detailsShow" :title="t('userDetails')"  >
       <div class="details">
         <div v-if="userDetails.platform || userDetails.username" class="oauth-details">
           <el-avatar :src="userDetails.avatar" :size="30" class="oauth-avatar"/>
@@ -377,7 +376,7 @@
 </template>
 
 <script setup>
-import {defineOptions, h, reactive, ref, watch} from 'vue'
+import {defineOptions, h, reactive, ref, watch, onMounted, onActivated, onDeactivated, onBeforeUnmount} from 'vue'
 import {
   userList,
   userDelete,
@@ -405,6 +404,8 @@ defineOptions({
 })
 
 const {t, locale} = useI18n();
+const adminPanelRef = ref(null)
+let panelObserver
 const roleStore = useRoleStore()
 const userStore = useUserStore()
 const settingStore = useSettingStore()
@@ -1043,20 +1044,32 @@ function getUserList(loading = true) {
   })
 }
 
-window.onresize = () => {
+function observePanel() {
   adjustWidth()
-};
+  if (!panelObserver && adminPanelRef.value) {
+    panelObserver = new ResizeObserver(adjustWidth)
+    panelObserver.observe(adminPanelRef.value)
+  }
+}
+function stopObservePanel() {
+  panelObserver?.disconnect()
+  panelObserver = null
+}
+onMounted(observePanel)
+onActivated(observePanel)
+onDeactivated(stopObservePanel)
+onBeforeUnmount(stopObservePanel)
 
 adjustWidth()
 
 function adjustWidth() {
-  const width = window.innerWidth
-  statusShow.value = width > 1090
-  createTimeShow.value = width > 1367
+  const width = adminPanelRef.value?.clientWidth || window.innerWidth
+  statusShow.value = width > 900
+  createTimeShow.value = width > 1100
   accountNumShow.value = width > 650
   sendNumShow.value = width > 685
   typeShow.value = width > 767
-  emailWidth.value = width > 480 ? 230 : null
+  emailWidth.value = width > 480 ? 230 : 145
   settingWidth.value = width < 480 ? (locale.value === 'en' ? 85 : 75) : null
   expandWidth.value = width < 480 ? 30 : 35
   pagerCount.value = width < 768 ? 7 : 11
@@ -1330,3 +1343,4 @@ function adjustWidth() {
   align-items: start;
 }
 </style>
+

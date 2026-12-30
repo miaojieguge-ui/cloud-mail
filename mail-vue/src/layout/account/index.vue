@@ -1,34 +1,34 @@
 <template>
   <div class="account-box">
     <div class="head-opt">
-      <Icon v-perm="'account:add'" class="icon add" icon="ion:add-outline" width="23" height="23" @click="add"/>
-      <Icon class="icon refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
+      <el-button v-perm="'account:add'" type="primary" @click="add"><Icon icon="lucide:plus" width="17"/>{{ $t('addAccount') }}</el-button>
+      <button type="button" class="cm-tool-button cm-icon-only" :aria-label="$t('refresh')" :title="$t('refresh')" @click="refresh"><Icon icon="lucide:refresh-cw" width="16"/></button>
     </div>
     <el-scrollbar class="scrollbar" ref="scrollbarRef">
       <div v-infinite-scroll="getAccountList" :infinite-scroll-distance="600" :infinite-scroll-immediate="false">
-        <el-card class="item" :class="itemBg(item.accountId)" v-for="(item, index) in accounts" :key="item.accountId"
-                 @click="changeAccount(item)">
-          <div class="account">
-            {{ item.email }}
-          </div>
+        <el-card shadow="never" class="item" :class="itemBg(item.accountId)" v-for="(item, index) in accounts" :key="item.accountId">
+          <button class="account-select" type="button" :aria-current="item.accountId === accountStore.currentAccountId ? 'true' : undefined" @click="changeAccount(item)">
+            <span class="account-avatar"><Icon icon="lucide:mail" width="18"/></span>
+            <span class="account-label">
+              <strong v-if="item.name && item.name !== item.email">{{ item.name }}</strong>
+              <span :title="item.email">{{ item.email }}</span>
+            </span>
+            <Icon v-if="item.accountId === accountStore.currentAccountId" icon="lucide:check" width="17" class="selected-mark"/>
+          </button>
           <div class="opt">
-            <div class="send-email" @click.stop>
-              <Icon @click="setAllReceive(item)" v-if="!item.allReceive" icon="eva:email-fill" width="22" height="22" color="#fccb1a"/>
-              <Icon @click="setAllReceive(item)" v-else icon="flat-color-icons:folder" width="22" height="22" color="#23c4f1" />
-            </div>
-            <div class="settings" @click.stop>
-              <Icon icon="fluent-color:clipboard-24" width="22" height="22" @click.stop="copyAccount(item.email)"/>
-              <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"
-                    v-if="showNullSetting(item)"/>
-              <el-dropdown v-else>
-                <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+            <button type="button" class="account-receive" :aria-pressed="!!item.allReceive" :title="$t('receiveAllMailboxes')" @click.stop="setAllReceive(item)">
+              <Icon :icon="item.allReceive ? 'lucide:layers' : 'lucide:mail'" width="15"/><span>{{ $t('receiveAllMailboxes') }}</span>
+            </button>
+            <div class="settings">
+              <button type="button" class="cm-account-tool" :aria-label="$t('copy')" :title="$t('copy')" @click.stop="copyAccount(item.email)"><Icon icon="lucide:copy" width="17"/></button>
+              <button v-if="showNullSetting(item)" disabled type="button" class="cm-account-tool" :aria-label="$t('action')"><Icon icon="lucide:ellipsis" width="18"/></button>
+              <el-dropdown v-else trigger="click">
+                <button type="button" class="cm-account-tool" :aria-label="$t('action')"><Icon icon="lucide:ellipsis" width="18"/></button>
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item v-if="hasPerm('email:send')" @click="openSetName(item)">{{ $t('rename') }}</el-dropdown-item>
                     <el-dropdown-item v-if="item.accountId !== userStore.user.account.accountId" @click="setAsTop(item, index)">{{ $t('pin') }}</el-dropdown-item>
-                    <el-dropdown-item v-if="item.accountId !== userStore.user.account.accountId && hasPerm('account:delete')"
-                                      @click="remove(item)">{{ $t('delete') }}
-                    </el-dropdown-item>
+                    <el-dropdown-item v-if="item.accountId !== userStore.user.account.accountId && hasPerm('account:delete')" @click="remove(item)">{{ $t('delete') }}</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
@@ -75,7 +75,7 @@
       </div>
 
     </el-scrollbar>
-    <el-dialog v-model="showAdd" :title="$t('addAccount')">
+    <el-dialog class="cm-admin-dialog" v-model="showAdd" :title="$t('addAccount')">
       <div class="container">
         <el-input v-model="addForm.email" ref="addRef" type="text" :placeholder="$t('emailAccount')" autocomplete="off" @keyup.enter="submit">
           <template #append>
@@ -116,7 +116,7 @@
         <span style="font-size: 12px;color: #F56C6C" v-if="botJsError">{{ $t('verifyModuleFailed', {action: $t('add')}) }}</span>
       </div>
     </el-dialog>
-    <el-dialog v-model="setNameShow" :title="$t('changeUserName')">
+    <el-dialog class="cm-admin-dialog" v-model="setNameShow" :title="$t('changeUserName')">
       <div class="container">
         <el-input v-model="accountName" type="text" :placeholder="$t('username')" autocomplete="off" @keyup.enter="setName">
         </el-input>
@@ -712,4 +712,25 @@ path[fill="#ffdda1"] {
 .account-box .scrollbar { height: calc(100% - 38px); }
 .account-box .item { border-color: var(--cm-divider); }
 .account-box .item-choose { border-color: var(--cm-sage); }
+</style>
+
+<style scoped>
+.account-box { display: flex; flex-direction: column; background: var(--cm-surface); }
+.account-box .head-opt { height: auto; min-height: 56px; padding: 10px; gap: 8px; justify-content: space-between; box-shadow: none; border-bottom: 1px solid var(--cm-divider); }
+.head-opt .el-button { margin: 0; min-width: 0; gap: 5px; }
+.account-box .scrollbar { height: auto !important; min-height: 0; flex: 1; }
+.account-box .item { border-radius: var(--cm-radius-md); border: 1px solid var(--cm-divider); padding: 10px; cursor: default; box-shadow: none; background: var(--cm-surface); }
+.account-box .item-choose { background: var(--cm-selected); border-color: var(--cm-sage); }
+.account-select { display: flex; align-items: center; gap: 8px; background: transparent; border: 0; padding: 0; text-align: left; color: var(--cm-text); width: 100%; cursor: pointer; }
+.account-avatar { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; background: var(--cm-hover); color: var(--cm-text-muted); }
+.account-label { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 3px; font-size: 12px; }
+.account-label > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-label strong { font-size: 13px; font-weight: 600; }
+.selected-mark { flex-shrink: 0; color: var(--cm-text); }
+.account-box .item .opt { margin-top: 9px; align-items: center; gap: 3px; }
+.account-box .item .opt .settings { gap: 2px; }
+.account-receive { display: flex; gap: 4px; min-width: 0; align-items: center; padding: 5px 6px; background: transparent; color: var(--cm-text-muted); border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 11px; }
+.account-receive span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.account-receive svg { flex-shrink: 0; }
+.account-receive:hover, .account-receive[aria-pressed="true"] { color: var(--cm-text); border-color: var(--cm-sage); background: var(--cm-hover); }
 </style>

@@ -1,30 +1,31 @@
 <template>
-  <div class="reg-key">
-    <div class="header-actions">
-      <Icon class="icon" icon="ion:add-outline" width="23" height="23" @click="openAdd"/>
-      <div class="search">
-        <el-input
-            v-model="params.code"
-            class="search-input"
-            :placeholder="$t('searchRegKeyDesc')"
-        >
-        </el-input>
+  <div class="reg-key cm-admin-layout">
+    <section class="cm-admin-panel">
+      <header class="cm-admin-heading">
+        <div><h1>{{ $t('inviteCode') }}</h1></div>
+        <el-button type="primary" @click="openAdd"><Icon class="cm-action-icon" icon="lucide:plus" width="17"/>{{ $t('addRegKey') }}</el-button>
+      </header>
+      <div class="header-actions cm-admin-toolbar">
+        <div class="search cm-search-field">
+          <el-input v-model="params.code" :aria-label="$t('searchRegKeyDesc')" :placeholder="$t('searchRegKeyDesc')" @keyup.enter="search">
+            <template #prefix><Icon icon="lucide:search" width="17"/></template>
+          </el-input>
+        </div>
+        <button type="button" class="cm-tool-button" @click="search">{{ $t('search') }}</button>
+        <span class="cm-toolbar-spacer"/>
+        <button type="button" class="cm-tool-button cm-icon-only" :title="$t('refresh')" :aria-label="$t('refresh')" @click="refresh"><Icon icon="lucide:refresh-cw" width="17"/></button>
+        <button type="button" class="cm-tool-button cm-destructive" @click="clearNotUse"><Icon icon="lucide:eraser" width="17"/>{{ $t('clearUnusedKeys') }}</button>
       </div>
-      <Icon class="icon" icon="iconoir:search" @click="search" width="20" height="20"/>
-      <Icon class="icon" icon="ion:reload" width="18" height="18" @click="refresh"/>
-      <Icon class="icon" icon="fluent:broom-sparkle-16-regular" width="22" height="22" @click="clearNotUse"/>
-    </div>
-
-    <el-scrollbar class="scrollbar">
+    <el-scrollbar class="cm-admin-body scrollbar">
       <div  class="loading" :class="regKeyLoading ? 'loading-show' : 'loading-hide'" :style="regKeyFirst ? 'background: transparent' : ''">
         <loading/>
       </div>
       <div class="code-box">
-        <div class="code-item" v-for="item in regKeyData">
+        <div class="code-item" v-for="item in regKeyData" :key="item.regKeyId">
           <div class="code-info">
             <div class="info-left">
               <div class="info-left-item">
-                <span class="code" @click="copyCode(item.code)">{{ item.code }}</span>
+                <button type="button" class="code copy-key" :title="$t('copy')" :aria-label="$t('copy') + ' ' + item.code" @click="copyCode(item.code)"><span>{{ item.code }}</span><Icon icon="lucide:copy" width="15"/></button>
               </div>
               <div class="info-left-item">
                 <div>{{ $t('remainingUses') }}：</div>
@@ -43,7 +44,7 @@
             </div>
             <div class="info-right">
               <el-dropdown class="setting">
-                <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+                <button type="button" class="cm-account-tool" :aria-label="$t('action')"><Icon icon="lucide:ellipsis" width="20"/></button>
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item @click="copyCode(item.code)">{{ $t('copy') }}</el-dropdown-item>
@@ -60,7 +61,8 @@
         <el-empty v-if="!regKeyFirst" :image-size="isMobile ? 120 : null" :description="$t('noCodeFound')"/>
       </div>
     </el-scrollbar>
-    <el-dialog v-model="showAdd" :title="$t('addRegKey')">
+    </section>
+    <el-dialog class="cm-admin-dialog" v-model="showAdd" :title="$t('addRegKey')">
       <div class="container">
         <el-input v-model="addForm.code" :placeholder="$t('regKey')" @keyup.enter="submit">
           <template #suffix>
@@ -81,7 +83,7 @@
         </el-button>
       </div>
     </el-dialog>
-    <el-dialog class="history-list" v-model="showRegKeyHistory" :title="$t('useHistory')">
+    <el-dialog class="history-list cm-admin-dialog" v-model="showRegKeyHistory" :title="$t('useHistory')">
       <div class="loading" :class="historyLoading ? 'loading-show' : 'loading-hide'">
         <loading/>
       </div>
@@ -410,7 +412,7 @@ function openAdd() {
   .code-box {
     padding: 15px 15px 25px 15px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(305px, 100%), 1fr));
     gap: 15px;
 
     .code-item {
@@ -572,4 +574,17 @@ function openAdd() {
   background: var(--el-bg-color);
 }
 
+</style>
+
+
+<style scoped>
+.reg-key .scrollbar { background:var(--cm-canvas); }
+.reg-key .code-box { gap:12px; padding:16px; }
+.reg-key .code-item { border-radius:var(--cm-radius-md); border-color:var(--cm-divider); padding:18px; box-shadow:var(--cm-shadow-sm); }
+.reg-key .info-left-item { gap:4px; align-items:center; color:var(--cm-text-muted); font-size:13px; min-width:0; }
+.reg-key .copy-key { display:flex; align-items:center; gap:8px; max-width:100%; border:0; background:var(--cm-surface-raised); color:var(--cm-text); padding:7px 9px; border-radius:7px; margin-bottom:8px; font:inherit; font-weight:650; cursor:pointer; min-width:0; }
+.reg-key .copy-key span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.reg-key .copy-key:hover { background:var(--cm-hover); }
+.reg-key .empty { min-height:220px; }
+.reg-key :deep(.cm-admin-body > .el-scrollbar__wrap > .el-scrollbar__view) { min-height:100%; height:auto; }
 </style>

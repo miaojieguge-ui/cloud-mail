@@ -1,17 +1,23 @@
 <template>
-  <div class="perm-box">
-    <div class="header-actions">
-      <Icon class="icon" icon="ion:add-outline" width="23" height="23" @click="openAddRole"/>
-      <Icon class="icon" icon="ion:reload" width="18" height="18" @click="refresh"/>
-    </div>
-    <el-scrollbar class="perm-scrollbar">
+  <div class="perm-box cm-admin-layout">
+    <section class="cm-admin-panel" ref="adminPanelRef">
+      <header class="cm-admin-heading">
+        <div><h1>{{ $t('permissions') }}</h1></div>
+        <el-button type="primary" @click="openAddRole"><Icon class="cm-action-icon" icon="lucide:plus" width="17"/>{{ $t('addRoleTitle') }}</el-button>
+      </header>
+      <div class="header-actions cm-admin-toolbar">
+        <span class="cm-heading-meta">{{ $t('emailCount', {total:roles.length}) }}</span>
+        <span class="cm-toolbar-spacer"/>
+        <button type="button" class="cm-tool-button cm-icon-only" :title="$t('refresh')" :aria-label="$t('refresh')" @click="refresh"><Icon icon="lucide:refresh-cw" width="17"/></button>
+      </div>
+    <el-scrollbar class="cm-admin-body perm-scrollbar">
       <div class="loading" :class="tableLoading ? 'loading-show' : 'loading-hide'"
            :style="first ? 'background: transparent' : ''">
         <loading/>
       </div>
       <el-table
           :data="roles"
-          style="height: 100%;"
+          style="width: 100%;"
           :empty-text="''"
       >
         <el-table-column width="10"/>
@@ -47,7 +53,8 @@
         </el-table-column>
       </el-table>
     </el-scrollbar>
-    <el-dialog top="5vh" class="dialog" v-model="roleFormShow" @closed="resetForm">
+    </section>
+    <el-dialog top="5vh" class="dialog cm-admin-dialog" v-model="roleFormShow" @closed="resetForm">
       <template #header>
         <span style="font-size: 18px">{{ dialogType.title }}</span>
         <el-popover
@@ -144,7 +151,7 @@
 </template>
 <script setup>
 import {Icon} from "@iconify/vue";
-import {defineOptions, nextTick, reactive, ref} from "vue";
+import {defineOptions, nextTick, reactive, ref, onMounted, onActivated, onDeactivated, onBeforeUnmount} from "vue";
 import {roleAdd, roleDelete, rolePermTree, roleRoleList, roleSet, roleSetDef} from "@/request/role.js";
 import loading from '@/components/loading/index.vue';
 import {useRoleStore} from "@/store/role.js";
@@ -159,6 +166,8 @@ defineOptions({
 
 const {domainList} = useSettingStore();
 const {t, locale} = useI18n();
+const adminPanelRef = ref(null)
+let panelObserver
 const userStore = useUserStore();
 const roleStore = useRoleStore();
 const roleFormShow = ref(false)
@@ -400,17 +409,30 @@ function getRoleList() {
 }
 
 function adjustWidth() {
-  desShow.value = window.innerWidth > 767
-  settingWidth.value = window.innerWidth < 480 ? (locale.value === 'en' ? 85 : 75) : null
-  sortWidth.value = window.innerWidth < 480 ? 75 : null
-  roleWidth.value = window.innerWidth < 480 ? 180 : 200
+  const width = adminPanelRef.value?.clientWidth || window.innerWidth
+  desShow.value = width > 690
+  settingWidth.value = width < 480 ? (locale.value === 'en' ? 85 : 75) : null
+  sortWidth.value = width < 480 ? 65 : null
+  roleWidth.value = width < 480 ? 135 : 200
 }
 
 adjustWidth()
 
-window.onresize = () => {
+function observePanel() {
   adjustWidth()
-};
+  if (!panelObserver && adminPanelRef.value) {
+    panelObserver = new ResizeObserver(adjustWidth)
+    panelObserver.observe(adminPanelRef.value)
+  }
+}
+function stopObservePanel() {
+  panelObserver?.disconnect()
+  panelObserver = null
+}
+onMounted(observePanel)
+onActivated(observePanel)
+onDeactivated(stopObservePanel)
+onBeforeUnmount(stopObservePanel)
 
 
 </script>
@@ -550,3 +572,4 @@ window.onresize = () => {
   margin-top: 15px;
 }
 </style>
+

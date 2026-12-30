@@ -1,0 +1,65 @@
+/* Shared administration surfaces. Scoped class names keep mailbox and composer layouts unchanged. */
+.cm-admin-layout {
+  min-width: 0; min-height: 0; width: 100%; height: 100%;
+  padding: 12px 12px 12px 0; display: flex; flex-direction: column;
+  background: var(--cm-canvas); overflow: hidden;
+}
+.cm-admin-panel {
+  min-width: 0; min-height: 0; flex: 1;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--cm-surface); border: 1px solid var(--cm-divider);
+  border-radius: var(--cm-radius-lg); position: relative;
+}
+.cm-admin-heading {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; padding: 20px 22px 16px;
+}
+.cm-admin-heading h1 { color: var(--cm-text); font-size: 24px; line-height: 1.25; font-weight: 650; letter-spacing: -.45px; margin: 0; }
+.cm-admin-heading .cm-heading-meta { color: var(--cm-text-muted); font-size: 12px; }
+.cm-admin-heading .cm-action-icon { margin-right: 6px; }
+.cm-admin-panel .cm-admin-toolbar {
+  flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 22px 14px;
+  border-bottom: 1px solid var(--cm-divider); box-shadow: none; font-size: 13px;
+}
+.cm-admin-toolbar .cm-search-field { width: min(330px, 100%); flex: 1 1 180px; min-width: 120px; }
+.cm-admin-toolbar .cm-search-field .el-input__wrapper { min-height: var(--cm-control-height); background: var(--cm-surface-raised); }
+.cm-admin-toolbar .el-select__wrapper { min-height: var(--cm-control-height); }
+.cm-admin-toolbar .cm-toolbar-spacer { flex: 1; }
+.cm-tool-button {
+  border: 1px solid var(--cm-border); border-radius: var(--cm-radius-sm);
+  background: var(--cm-surface); color: var(--cm-text-muted);
+  min-height: var(--cm-control-height); padding: 7px 10px; display: inline-flex;
+  align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  cursor: pointer; font-size: 13px; flex-shrink: 0;
+}
+.cm-tool-button.cm-icon-only { width: var(--cm-control-height); padding: 0; }
+.cm-tool-button:hover:not(:disabled) { background: var(--cm-hover); color: var(--cm-text); border-color: var(--cm-sage); }
+.cm-tool-button:disabled { opacity: .5; cursor: default; }
+.cm-tool-button[aria-pressed="true"] { background: var(--cm-selected); color: var(--cm-text); }
+.cm-tool-button.cm-destructive:hover { color: var(--el-color-danger); }
+html .cm-admin-panel > .cm-admin-body { flex: 1; height: auto !important; min-height: 0; min-width: 0; overflow: hidden; position: relative; }
+.cm-admin-panel .el-table th.el-table__cell { padding-block: 13px; font-size: 12px; }
+.cm-admin-panel .el-table td.el-table__cell { padding-block: 12px; }
+.cm-admin-panel .el-table .el-table__cell:first-child .cell { padding-left: 12px; }
+.cm-admin-panel .el-table .el-button--small { --el-button-size: 30px; }
+.cm-admin-panel .el-table .el-table__empty-block { min-height: 150px; }
+.cm-admin-dialog { --el-dialog-padding-primary: 20px; }
+.cm-admin-dialog .el-dialog__header { padding-bottom: 14px; border-bottom: 1px solid var(--cm-divider); margin-bottom: 15px; }
+.cm-admin-dialog .el-dialog__title { font-weight: 650; color: var(--cm-text); }
+.cm-admin-dialog .el-dialog__footer { padding-top: 16px; border-top: 1px solid var(--cm-divider); margin-top: 15px; }
+.cm-admin-dialog .el-form-item__label { font-weight: 500; }
+.cm-admin-dialog .el-form-item { margin-bottom: 15px; }
+.cm-account-tool { color: var(--cm-text-muted); border: 0; background: transparent; border-radius: 7px; display: grid; place-items: center; width: 31px; height: 31px; flex-shrink: 0; cursor: pointer; }
+.cm-account-tool:hover:not(:disabled) { color: var(--cm-text); background: var(--cm-hover); }
+.cm-account-tool:disabled { opacity: .4; cursor: default; }
+.cm-account-tool[aria-pressed="true"] { color: var(--cm-text); background: var(--cm-selected); }
+@media (max-width: 767px) {
+  .cm-admin-layout { padding: 0; }
+  .cm-admin-panel { border: 0; border-radius: 0; }
+  .cm-admin-heading { padding: 15px 14px 12px; }
+  .cm-admin-heading h1 { font-size: 20px; }
+  .cm-admin-panel .cm-admin-toolbar { padding: 0 14px 12px; gap: 6px; }
+  .cm-admin-toolbar .cm-search-field { flex-basis: 150px; }
+  .cm-admin-panel .el-table th.el-table__cell,.cm-admin-panel .el-table td.el-table__cell { padding-block: 10px; }
+  .cm-tool-button { padding-inline: 9px; }
+}

@@ -1,4 +1,10 @@
 const en = {
+    refresh: 'Refresh',
+    changeSortOrder: 'Change sort order',
+    clearUnusedKeys: 'Clear unused registration codes',
+    settingsSections: 'Settings sections',
+    receiveAllMailboxes: 'Receive all mailboxes',
+    analysisLoadFailed: 'Dashboard could not load. Try again.',
     selectAllDrafts: 'Select all drafts',
     divideCcWarning: "Separate sending does not support CC or BCC. Switching will clear them. Continue?",
     draftDeleteFailed: "Could not delete drafts. Try again.",

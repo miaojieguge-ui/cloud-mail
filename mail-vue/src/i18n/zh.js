@@ -1,4 +1,10 @@
 const zh = {
+    refresh: '刷新',
+    changeSortOrder: '切换排序',
+    clearUnusedKeys: '清理未使用的注册码',
+    settingsSections: '设置分区',
+    receiveAllMailboxes: '接收全部邮箱邮件',
+    analysisLoadFailed: '数据加载失败，请重试',
     selectAllDrafts: '选择全部草稿',
     divideCcWarning: "单独发送模式不支持抄送与密送，切换后将清空它们。是否继续？",
     draftDeleteFailed: "草稿删除失败，请重试。",

@@ -1,87 +1,63 @@
 <template>
   <div class="settings-page">
-    <el-scrollbar height="100%">
-  <div class="box">
-    <div class="container">
-      <div class="title">{{$t('profile')}}</div>
-      <div class="item setting-row">
-        <div>{{$t('username')}}</div>
-        <div>
-          <span v-if="setNameShow" class="edit-name-input">
-            <el-input v-model="accountName"  ></el-input>
-            <span class="edit-name" @click="setName">
-             {{$t('save')}}
-            </span>
-          </span>
-          <span v-else class="user-name">
-            <span >{{ userStore.user.name }}</span>
-            <span class="edit-name" @click="showSetName">
-             {{$t('change')}}
-            </span>
-          </span>
+    <el-scrollbar height="100%" class="settings-scroll">
+      <div class="personal-settings">
+        <header class="personal-heading"><h1>{{ $t('settings') }}</h1></header>
+        <section class="personal-card profile-card">
+          <div class="profile-summary">
+            <div class="profile-avatar">{{ profileInitials }}</div>
+            <div class="profile-heading"><h2>{{ userStore.user.name || userStore.user.email }}</h2><span>{{ userStore.user.email }}</span></div>
+          </div>
+          <h3>{{ $t('profile') }}</h3>
+          <div class="personal-row">
+            <label for="profile-name">{{ $t('username') }}</label>
+            <div v-if="setNameShow" class="name-editor">
+              <el-input id="profile-name" v-model="accountName" :aria-label="$t('username')" @keyup.enter="setName"/>
+              <el-button type="primary" @click="setName">{{ $t('save') }}</el-button>
+              <el-button @click="setNameShow = false">{{ $t('cancel') }}</el-button>
+            </div>
+            <div v-else class="row-value"><span>{{ userStore.user.name }}</span><el-button @click="showSetName">{{ $t('change') }}</el-button></div>
+          </div>
+          <div class="personal-row"><span>{{ $t('emailAccount') }}</span><div class="row-value"><span>{{ userStore.user.email }}</span></div></div>
+          <div class="personal-row"><span>{{ $t('password') }}</span><div class="row-value"><el-button @click="pwdShow = true">{{ $t('changePwdBtn') }}</el-button></div></div>
+        </section>
+        <div class="preferences-grid">
+          <section class="personal-card">
+            <h3>{{ $t('language') }}</h3>
+            <div class="personal-row compact-row">
+              <label>{{ $t('preferredLanguage') }}</label>
+              <el-select :model-value="langSelect" :aria-label="$t('preferredLanguage')" class="language-select" @change="changeLang">
+                <el-option label="中文" value="zh" @pointerdown.prevent.stop="changeLang('zh')"/>
+                <el-option label="English" value="en" @pointerdown.prevent.stop="changeLang('en')"/>
+              </el-select>
+            </div>
+          </section>
+          <section class="personal-card theme-panel">
+            <h3 id="theme-label">{{ $t('themeStyle') }}</h3>
+            <ThemeSelector/>
+          </section>
         </div>
+        <section class="personal-card">
+          <h3>{{ $t('noticeTitle') }}</h3>
+          <div class="personal-row"><span>{{ $t('noticeInfo') }}</span><div class="row-value"><el-button @click="uiStore.showNotice()">{{ $t('viewNotice') }}</el-button></div></div>
+        </section>
+        <section class="personal-card danger-card" v-perm="'my:delete'">
+          <h3>{{ $t('deleteUser') }}</h3>
+          <div class="danger-content"><p>{{ $t('delAccountMsg') }}</p><el-button type="danger" plain @click="deleteConfirm">{{ $t('deleteUserBtn') }}</el-button></div>
+        </section>
       </div>
-      <div class="item setting-row">
-        <div>{{$t('emailAccount')}}</div>
-        <div>{{ userStore.user.email }}</div>
-      </div>
-      <div class="item setting-row">
-        <div>{{$t('password')}}</div>
-        <div>
-          <el-button type="primary" @click="pwdShow = true">{{$t('changePwdBtn')}}</el-button>
-        </div>
-      </div>
-    </div>
-    <div class="language">
-      <div class="title">{{$t('language')}}</div>
-      <div class="language-row setting-row">
-        <div>{{$t('preferredLanguage')}}</div>
-        <el-select
-            :model-value="langSelect"
-            class="language-select"
-            placeholder="Select"
-            @change="changeLang"
-        >
-          <el-option label="中文" value="zh" @pointerdown.prevent.stop="changeLang('zh')"/>
-          <el-option label="English" value="en" @pointerdown.prevent.stop="changeLang('en')"/>
-        </el-select>
-      </div>
-    </div>
-    <div class="preference-item">
-      <div class="title" id="theme-label">{{$t('themeStyle')}}</div>
-      <ThemeSelector/>
-    </div>
-    <div class="preference-item">
-      <div class="title">{{$t('noticeTitle')}}</div>
-      <div class="language-row setting-row">
-        <div>{{$t('noticeInfo')}}</div>
-        <div>
-          <el-button @click="uiStore.showNotice()">{{$t('viewNotice')}}</el-button>
-        </div>
-      </div>
-    </div>
-    <div class="del-email" v-perm="'my:delete'">
-      <div class="title">{{$t('deleteUser')}}</div>
-      <div style="color: var(--regular-text-color);">
-        {{$t('delAccountMsg')}}
-      </div>
-      <div>
-        <el-button type="primary" @click="deleteConfirm">{{$t('deleteUserBtn')}}</el-button>
-      </div>
-    </div>
-    <el-dialog v-model="pwdShow" :title="$t('changePassword')" width="340">
+    </el-scrollbar>
+    <el-dialog class="cm-admin-dialog" v-model="pwdShow" :title="$t('changePassword')" width="340">
       <div class="update-pwd">
-        <el-input type="password" :placeholder="$t('newPassword')" v-model="form.password" autocomplete="off" @keyup.enter="submitPwd"/>
-        <el-input type="password" :placeholder="$t('confirmPassword')" v-model="form.newPwd" autocomplete="off" @keyup.enter="submitPwd"/>
-        <el-button type="primary" :loading="setPwdLoading" @click="submitPwd">{{$t('save')}}</el-button>
+        <el-input type="password" :aria-label="$t('newPassword')" :placeholder="$t('newPassword')" v-model="form.password" autocomplete="off" @keyup.enter="submitPwd"/>
+        <el-input type="password" :aria-label="$t('confirmPassword')" :placeholder="$t('confirmPassword')" v-model="form.newPwd" autocomplete="off" @keyup.enter="submitPwd"/>
+        <el-button type="primary" :loading="setPwdLoading" @click="submitPwd">{{ $t('save') }}</el-button>
       </div>
     </el-dialog>
   </div>
-    </el-scrollbar>
-  </div>
 </template>
 <script setup>
-import {reactive, ref, defineOptions} from 'vue'
+import {reactive, ref, computed, defineOptions} from 'vue'
 import {resetPassword, userDelete} from "@/request/my.js";
 import {useUserStore} from "@/store/user.js";
 import router from "@/router/index.js";
@@ -97,6 +73,7 @@ const accountStore = useAccountStore()
 const settingStore = useSettingStore()
 const uiStore = useUiStore()
 const userStore = useUserStore();
+const profileInitials = computed(() => String(userStore.user.name || userStore.user.email || '?').trim().split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(part => [...part][0]?.toUpperCase()).join('') || '?')
 const setPwdLoading = ref(false)
 const setNameShow = ref(false)
 const accountName = ref(null)
@@ -230,117 +207,41 @@ function submitPwd() {
 }
 
 </script>
-<style scoped lang="scss">
-.settings-page {
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.box {
-  padding: 40px 40px;
-
-  @media (max-width: 767px) {
-    padding: 30px 30px;
-  }
-
-  .update-pwd {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .title {
-    font-size: 18px;
-    font-weight: bold;
-  }
-
-  .container {
-    font-size: 14px;
-    display: grid;
-    gap: 20px;
-    margin-bottom: 40px;
-
-    .item {
-      position: relative;
-      .user-name {
-        display: grid;
-        grid-template-columns: minmax(0, auto) max-content;
-        justify-content: start;
-        align-items: center;
-        span:first-child {
-          min-width: 0;
-          overflow: hidden;
-          white-space: nowrap;
-          text-overflow: ellipsis;
-        }
-      }
-
-      .edit-name-input {
-        position: absolute;
-        bottom: -6px;
-        .el-input {
-          width: min(200px,calc(100vw - 222px));
-        }
-      }
-
-      .edit-name {
-        color: #4dabff;
-        padding-left: 10px;
-        white-space: nowrap;
-        cursor: pointer;
-      }
-
-    }
-  }
-
-  .preference-item,
-  .language {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    margin-bottom: 40px;
-    align-items: flex-start;
-
-  }
-
-  .setting-row {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 120px 220px;
-    align-items: center;
-    column-gap: 110px;
-    font-size: 14px;
-
-    > div:first-child {
-      font-weight: bold;
-      min-width: 0;
-      text-align: left;
-    }
-
-    > div:last-child {
-      min-width: 0;
-      overflow: hidden;
-      text-align: left;
-    }
-
-    @media (max-width: 767px) {
-      grid-template-columns: 120px minmax(0, 1fr);
-      column-gap: 24px;
-    }
-  }
-
-  .language-select {
-    width: 110px;
-    max-width: 100%;
-  }
-
-  .del-email {
-    font-size: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
+<style scoped>
+.settings-page { height:100%; min-height:0; min-width:0; overflow:hidden; background:var(--cm-canvas); }
+.personal-settings { max-width:1040px; margin:0 auto; padding:24px; display:flex; flex-direction:column; gap:16px; }
+.personal-heading h1 { margin:0; font-size:26px; font-weight:650; letter-spacing:-.4px; color:var(--cm-text); }
+.personal-card { min-width:0; background:var(--cm-surface); border:1px solid var(--cm-divider); border-radius:var(--cm-radius-lg); padding:20px 22px; }
+.personal-card h3 { color:var(--cm-text); font-size:16px; font-weight:650; margin:0 0 14px; }
+.profile-summary { display:flex; align-items:center; gap:15px; padding-bottom:20px; margin-bottom:18px; border-bottom:1px solid var(--cm-divider); }
+.profile-avatar { width:58px; height:58px; flex-shrink:0; display:grid; place-items:center; border-radius:18px; background:var(--cm-selected); color:var(--cm-text); font-size:21px; font-weight:650; }
+.profile-heading { min-width:0; }
+.profile-heading h2 { margin:0 0 3px; font-size:19px; font-weight:650; overflow-wrap:anywhere; }
+.profile-heading span { font-size:13px; color:var(--cm-text-muted); overflow-wrap:anywhere; }
+.personal-row { display:grid; grid-template-columns:minmax(110px, 1fr) minmax(0,2fr); gap:14px; align-items:center; padding:13px 0; border-bottom:1px solid var(--cm-divider); color:var(--cm-text-muted); }
+.personal-row:last-child { border-bottom:0; padding-bottom:0; }
+.personal-row:first-of-type { padding-top:0; }
+.row-value { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:10px; color:var(--cm-text); min-width:0; text-align:right; }
+.row-value span { overflow-wrap:anywhere; min-width:0; }
+.name-editor { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:7px; }
+.name-editor .el-input { flex:1 1 125px; min-width:0; }
+.name-editor .el-button+.el-button { margin-left:0; }
+.preferences-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; }
+.compact-row { grid-template-columns:1fr auto; align-items:center; }
+.language-select { width:118px; max-width:100%; }
+.theme-panel :deep(.theme-options) { max-width:100%; }
+.danger-card h3 { color:var(--el-color-danger); }
+.danger-content { display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; }
+.danger-content p { flex:1 1 200px; color:var(--cm-text-muted); font-size:13px; margin:0; line-height:1.6; }
+.update-pwd { display:flex; flex-direction:column; gap:14px; }
+@media(max-width:767px) {
+  .personal-settings { padding:14px; gap:12px; }
+  .personal-heading h1 { font-size:22px; }
+  .personal-card { padding:16px; border-radius:var(--cm-radius-md); }
+  .preferences-grid { grid-template-columns:1fr; gap:12px; }
+  .personal-row { grid-template-columns:minmax(75px,1fr) minmax(0,2fr); gap:8px; }
+  .compact-row { grid-template-columns:1fr auto; }
+  .profile-avatar { width:46px;height:46px;font-size:17px;border-radius:13px; }
+  .profile-heading h2 { font-size:16px; }
 }
 </style>
