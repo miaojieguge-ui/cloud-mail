@@ -1,5 +1,5 @@
 <template>
-  <emailScroll ref="scroll"
+  <emailScroll compact-mailbox ref="scroll"
                :cancel-success="cancelStar"
                :star-success="addStar"
                :getEmailList="getEmailList"
@@ -9,7 +9,7 @@
                :email-read="emailRead"
                :show-unread="true"
                :highlight-text="emailStore.searchParams.text"
-               actionLeft="4px"
+               actionLeft="4px" :show-account-icon="false"
                @jump="jumpContent"
                @refresh-success="onRefreshSuccess"
   >
@@ -58,16 +58,17 @@ onBeforeUnmount(() => {
     pullTimer = null
   }
   inboxWs.stop()
+  if (emailStore.emailScroll === scroll.value) emailStore.emailScroll = null
 })
 
 watch(() => accountStore.currentAccountId, () => {
-  scroll.value.refreshList();
+  scroll.value?.refreshList();
 })
 
 watch(
   () => emailStore.searchParams,
   () => {
-    scroll.value.refreshList()
+    scroll.value?.refreshList()
   },
   {deep: true}
 )
@@ -81,11 +82,7 @@ function onRefreshSuccess() {
 }
 
 function jumpContent(email) {
-  emailStore.contentData.email = emailStore.toContentEmail(email)
-  emailStore.contentData.delType = 'logic'
-  emailStore.contentData.showUnread = true
-  emailStore.contentData.showStar = true
-  emailStore.contentData.showReply = true
+  emailStore.selectMessage(email, 'inbox')
   router.push({name: 'content', params: {mailbox: 'inbox'}})
 }
 
@@ -177,8 +174,7 @@ function getEmailList(emailId, size) {
   return emailStore.fetchList(full =>
     emailList(accountId, allReceive, emailId, 0, size, 0, full, emailStore.searchParams)
   ).then(data => {
-    data.latestEmail.reqAccountId = accountId;
-    data.latestEmail.allReceive = allReceive;
+    if (data.latestEmail) { data.latestEmail.reqAccountId = accountId; data.latestEmail.allReceive = allReceive; }
     return data;
   })
 }
@@ -189,3 +185,4 @@ function getEmailList(emailId, size) {
   cursor: pointer;
 }
 </style>
+

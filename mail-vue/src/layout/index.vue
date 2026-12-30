@@ -33,14 +33,16 @@ const uiStore = useUiStore();
 const writerRef = ref({})
 const isMobile = ref(window.innerWidth < 1025)
 const handleResize = () => {
-  isMobile.value = window.innerWidth < 1025
-  uiStore.asideShow = window.innerWidth > 1024;
+  const nextMobile = window.innerWidth < 1025
+  if (nextMobile !== isMobile.value) uiStore.asideShow = !nextMobile
+  isMobile.value = nextMobile
 }
 
 onMounted(() => {
   uiStore.writerRef = writerRef
 
   window.addEventListener('resize', handleResize)
+  uiStore.asideShow = !isMobile.value
   handleResize()
 })
 
@@ -125,4 +127,13 @@ onBeforeUnmount(() => {
   pointer-events: none;
   opacity: 0;
 }
+</style>
+
+
+<style scoped>
+.layout { background: var(--cm-canvas); }
+.main-container { min-width: 0; height: 100%; background: var(--cm-canvas); overflow: hidden; }
+.el-main { min-width: 0; height: 100%; overflow: hidden; }
+.el-header { height: var(--cm-header-height); background: var(--cm-canvas); border-bottom: 1px solid var(--cm-divider); }
+.el-aside { background: var(--cm-sidebar); }
 </style>

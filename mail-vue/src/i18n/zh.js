@@ -1,4 +1,26 @@
 const zh = {
+    selectMessage: '选择一封邮件',
+    selectMessageHint: '点击左侧邮件，在这里查看完整内容。',
+    resizeMailbox: '调整邮件列表宽度',
+    emailAccounts: '邮箱账号',
+    closePanel: '关闭',
+    switchMailbox: '切换邮箱',
+    toggleNavigation: '切换导航',
+    refreshMailbox: '刷新邮件',
+    unreadLoadedHint: '仅筛选当前已加载的邮件，继续加载可查看更多。',
+    loadedMessages: '已加载',
+    unreadOnly: '未读',
+    allMessages: '全部',
+    selectLoadedMessages: '选择已加载邮件',
+    messageLoading: '邮件正在加载',
+    messageUnavailable: '无法显示邮件正文，返回列表后可重试。',
+    backToMailbox: '返回邮件列表',
+    toggleStar: '切换星标',
+    markUnreadIndicator: '未读邮件',
+    mailboxFilters: '邮件筛选',
+    switchTheme: '切换主题',
+    noUnreadLoaded: '当前已加载的邮件均已读；可继续加载更多。',
+    loadMoreMessages: '加载更多邮件',
     inbox: '收件箱',
     compose: '撰写邮件',
     drafts: '草稿箱',
@@ -395,3 +417,4 @@ const zh = {
     notOwner: '基础邮箱不属于您',
 }
 export default zh
+

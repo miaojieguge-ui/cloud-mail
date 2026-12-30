@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { useUserStore } from '@/store/user.js'
 import { EmailUnreadEnum } from '@/enums/email-enum.js'
 import { proxyEmailImages, sanitizeEmailHtml } from '@/utils/email-html.js'
 
@@ -11,6 +12,8 @@ export const useEmailStore = defineStore('email', {
         addStarEmailId: 0,
         contentData: {
             email: null,
+            mailbox: null,
+            owner: null,
             delType: null,
             showStar: true,
             showReply: true,
@@ -29,6 +32,17 @@ export const useEmailStore = defineStore('email', {
         pick: ['contentData'],
     },
     actions: {
+        selectMessage(email, mailbox) {
+            this.contentData = {
+                email: this.toContentEmail(email), mailbox, owner: useUserStore().user.email,
+                delType: mailbox === 'all-mail' ? 'physics' : 'logic',
+                showStar: mailbox !== 'all-mail', showReply: mailbox !== 'all-mail',
+                showUnread: mailbox === 'inbox',
+            }
+        },
+        clearSelection() {
+            this.contentData = { email: null, mailbox: null, owner: null, delType: null, showStar: true, showReply: true, showUnread: false }
+        },
         setSearchParams(params) {
             this.searchParams = {
                 ...this.searchParams,
@@ -83,14 +97,15 @@ export const useEmailStore = defineStore('email', {
                 recipient: email?.recipient || '[]',
             }
         },
-        markListRead(emailId) {
+        markListRead(emailId, unread = EmailUnreadEnum.READ) {
             const scrolls = [this.emailScroll, this.starScroll, this.sendScroll]
             for (const scroll of scrolls) {
                 const list = scroll?.emailList
                 if (!list?.length) continue
                 const item = list.find(e => e.emailId === emailId)
-                if (item) item.unread = EmailUnreadEnum.READ
+                if (item) item.unread = unread
             }
         },
     },
 })
+

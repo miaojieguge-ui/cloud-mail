@@ -36,7 +36,7 @@ html:root {
   --cm-space-5: 24px;
   --cm-space-6: 32px;
   --cm-page-gutter: 24px;
-  --cm-sidebar-width: 260px;
+  --cm-sidebar-width: 224px;
   --cm-header-height: 60px;
   --cm-control-height: 36px;
   --cm-duration-fast: 150ms;
@@ -256,3 +256,4 @@ html:root #nprogress .peg { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   html:root { --cm-duration: 0ms; --cm-duration-fast: 0ms; }
 }
+

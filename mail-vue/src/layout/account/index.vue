@@ -186,6 +186,7 @@ const queryParams = {
 }
 
 const mySelect = ref()
+const emit = defineEmits(['selected'])
 
 if (hasPerm('account:query')) {
   getAccountList()
@@ -362,6 +363,7 @@ function refresh() {
 function changeAccount(account) {
   accountStore.currentAccountId = account.accountId
   accountStore.currentAccount = account
+  emit('selected', account)
 }
 
 function add() {
@@ -431,7 +433,7 @@ function getAccountList() {
       noLoading.value = true
     }
     if (accounts.length === 0) {
-      accountStore.currentAccount = list[0]
+      accountStore.currentAccount = list.find(item => item.accountId === accountStore.currentAccountId) || accountStore.currentAccount
     }
 
     accounts.push(...list)
@@ -702,4 +704,12 @@ path[fill="#ffdda1"] {
   position: fixed;
 }
 
+</style>
+
+
+<style scoped>
+.account-box { border: 0 !important; min-height: 0; }
+.account-box .scrollbar { height: calc(100% - 38px); }
+.account-box .item { border-color: var(--cm-divider); }
+.account-box .item-choose { border-color: var(--cm-sage); }
 </style>

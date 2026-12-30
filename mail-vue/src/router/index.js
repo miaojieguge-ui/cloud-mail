@@ -1,4 +1,7 @@
 import {createRouter, createWebHistory} from 'vue-router'
+import { useEmailStore } from '@/store/email.js'
+import { useUserStore } from '@/store/user.js'
+import { MAILBOX_LIST_ROUTES, mailboxFromRoute, hasSelectedMessage } from '@/utils/mailbox-layout.js'
 import NProgress from 'nprogress';
 import {useUiStore} from "@/store/ui.js";
 import {useSettingStore} from "@/store/setting.js";
@@ -117,6 +120,14 @@ router.beforeEach((to, from, next) => {
         return next(from.path)
     }
 
+    if (to.name === 'content') {
+        const mailbox = mailboxFromRoute(to)
+        const listName = MAILBOX_LIST_ROUTES[mailbox]
+        if (!listName || !router.hasRoute(listName)) return next({ name: 'email' })
+        if (!hasSelectedMessage(useEmailStore().contentData, mailbox, useUserStore().user.email)) {
+            return next({ name: listName })
+        }
+    }
     next()
 
 })
@@ -162,13 +173,7 @@ router.afterEach((to) => {
     }
 
     const uiStore = useUiStore()
-    if (to.meta.menu) {
-        if (['content', 'email', 'send'].includes(to.meta.name)) {
-            uiStore.accountShow = window.innerWidth > 767;
-        } else {
-            uiStore.accountShow = false
-        }
-    }
+    uiStore.accountShow = false
 
     if (window.innerWidth < 1025) {
         uiStore.asideShow = false
@@ -187,3 +192,4 @@ function removeLoading() {
 }
 
 export default router
+

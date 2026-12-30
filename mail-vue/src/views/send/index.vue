@@ -1,12 +1,12 @@
 <template>
-  <emailScroll ref="sendScroll"
+  <emailScroll compact-mailbox ref="sendScroll"
                :cancel-success="cancelStar"
                :star-success="addStar"
                :getEmailList="getEmailList"
                :emailDelete="emailDelete"
                :star-add="starAdd"
                show-status
-               actionLeft="4px"
+               actionLeft="4px" :show-account-icon="false"
                :star-cancel="starCancel"
                :highlight-text="sendStore.searchParams.text"
                @jump="jumpContent"
@@ -22,7 +22,7 @@ import {useSendStore} from "@/store/send.js";
 import emailScroll from "@/components/email-scroll/index.vue"
 import {emailList, emailDelete} from "@/request/email.js";
 import {starAdd, starCancel} from "@/request/star.js";
-import {defineOptions, onMounted, ref, watch} from "vue";
+import {defineOptions, onMounted, onBeforeUnmount, ref, watch} from "vue";
 import router from "@/router/index.js";
 
 defineOptions({
@@ -36,24 +36,22 @@ const sendScroll = ref({})
 onMounted(() => {
   emailStore.sendScroll = sendScroll;
 })
+onBeforeUnmount(() => { if (emailStore.sendScroll === sendScroll.value) emailStore.sendScroll = null })
 
 watch(() => accountStore.currentAccountId, () => {
-  sendScroll.value.refreshList();
+  sendScroll.value?.refreshList();
 })
 
 watch(
   () => sendStore.searchParams,
   () => {
-    sendScroll.value.refreshList()
+    sendScroll.value?.refreshList()
   },
   {deep: true}
 )
 
 function jumpContent(email) {
-  emailStore.contentData.email = emailStore.toContentEmail(email)
-  emailStore.contentData.delType = 'logic'
-  emailStore.contentData.showStar = true
-  emailStore.contentData.showReply = true
+  emailStore.selectMessage(email, 'sent')
   router.push({name: 'content', params: {mailbox: 'sent'}})
 }
 
@@ -71,8 +69,7 @@ function getEmailList(emailId, size) {
   return emailStore.fetchList(full =>
     emailList(accountId, allReceive, emailId, 0, size, 1, full, sendStore.searchParams)
   ).then(data => {
-    data.latestEmail.reqAccountId = accountId;
-    data.latestEmail.allReceive = allReceive;
+    if (data.latestEmail) { data.latestEmail.reqAccountId = accountId; data.latestEmail.allReceive = allReceive; }
     return data;
   })
 }
@@ -84,3 +81,4 @@ function getEmailList(emailId, size) {
   cursor: pointer;
 }
 </style>
+

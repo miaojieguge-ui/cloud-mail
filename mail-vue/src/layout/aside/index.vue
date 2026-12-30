@@ -6,33 +6,33 @@
         <div>{{settingStore.settings.title}}</div>
       </div>
       <button v-perm="'email:send'" class="compose-bar" type="button" @click="openCompose">
-        <Icon icon="hugeicons:quill-write-01" width="22" height="22" />
+        <Icon icon="lucide:plus" width="22" height="22" />
         <span>{{ $t('compose') }}</span>
       </button>
       <el-menu :collapse="false" text-color="var(--cm-text)" active-text-color="var(--cm-text)" style="margin-top: 6px">
         <el-menu-item @click="router.push({name: 'email'})" index="email"
-                      :class="route.meta.name === 'email' ? 'choose-item' : ''">
-          <Icon icon="hugeicons:mailbox-01" width="20" height="20" />
+                      :class="activeRoute === 'email' ? 'choose-item' : ''">
+          <Icon icon="lucide:inbox" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('inbox')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'send'})" index="send" v-perm="'email:send'"
-                      :class="route.meta.name === 'send' ? 'choose-item' : ''">
-          <Icon icon="cil:send" width="20" height="20" />
+                      :class="activeRoute === 'send' ? 'choose-item' : ''">
+          <Icon icon="lucide:send" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('sent')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'draft'})" index="draft" v-perm="'email:send'"
                       :class="route.meta.name === 'draft' ? 'choose-item' : ''">
-          <Icon icon="ep:document" width="19" height="19" />
+          <Icon icon="lucide:file-text" width="19" height="19" />
           <span class="menu-name" style="margin-left: 17px">{{$t('drafts')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'star'})" index="star"
-                      :class="route.meta.name === 'star' ? 'choose-item' : ''">
-          <Icon icon="solar:star-line-duotone" width="20" height="20" />
+                      :class="activeRoute === 'star' ? 'choose-item' : ''">
+          <Icon icon="lucide:star" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('starred')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'setting'})" index="setting"
                       :class="route.meta.name === 'setting' ? 'choose-item' : ''">
-          <Icon icon="fluent:settings-48-regular" width="20" height="20" />
+          <Icon icon="lucide:settings" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('settings')}}</span>
         </el-menu-item>
         <div class="manage-title" v-perm="['all-email:query','user:query','role:query','setting:query','analysis:query','reg-key:query']">
@@ -40,32 +40,32 @@
         </div>
         <el-menu-item @click="router.push({name: 'analysis'})" index="analysis" v-perm="'analysis:query'"
                       :class="route.meta.name === 'analysis' ? 'choose-item' : ''">
-          <Icon icon="fluent:data-pie-20-regular" width="24" height="24" />
+          <Icon icon="lucide:chart-no-axes-combined" width="24" height="24" />
           <span class="menu-name" style="margin-left: 13px">{{$t('analytics')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'user'})" index="setting" v-perm="'user:query'"
                       :class="route.meta.name === 'user' ? 'choose-item' : ''">
-          <Icon icon="si:user-alt-2-line" width="20" height="20" />
+          <Icon icon="lucide:users" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('allUsers')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'all-email'})" index="all-email" v-perm="'all-email:query'"
-                      :class="route.meta.name === 'all-email' ? 'choose-item' : ''">
-          <Icon icon="fluent:mail-list-28-regular" width="22" height="22" />
+                      :class="activeRoute === 'all-email' ? 'choose-item' : ''">
+          <Icon icon="lucide:mail" width="22" height="22" />
           <span class="menu-name" style="margin-left: 15px">{{$t('allMail')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'role'})" index="setting" v-perm="'role:query'"
                       :class="route.meta.name === 'role' ? 'choose-item' : ''">
-          <Icon icon="fluent:lock-closed-16-regular" width="22" height="22" />
+          <Icon icon="lucide:shield" width="22" height="22" />
           <span class="menu-name" style="margin-left: 15px">{{$t('permissions')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'reg-key'})" index="reg-key" v-perm="'reg-key:query'"
                       :class="route.meta.name === 'reg-key' ? 'choose-item' : ''">
-          <Icon icon="fluent:fingerprint-20-filled" width="22" height="22" />
+          <Icon icon="lucide:key-round" width="22" height="22" />
           <span class="menu-name" style="margin-left: 15px">{{$t('inviteCode')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'sys-setting'})" index="sys-setting" v-perm="'setting:query'"
                       :class="route.meta.name === 'sys-setting' ? 'choose-item' : ''">
-          <Icon icon="eos-icons:system-ok-outlined" width="18" height="18" style="margin-left: 2px" />
+          <Icon icon="lucide:sliders-horizontal" width="18" height="18" style="margin-left: 2px" />
           <span class="menu-name" style="margin-left: 17px">{{$t('SystemSettings')}}</span>
         </el-menu-item>
       </el-menu>
@@ -76,6 +76,7 @@
 <script setup>
 import router from "@/router/index.js";
 import {computed} from "vue";
+import {mailboxFromRoute, MAILBOX_LIST_ROUTES} from '@/utils/mailbox-layout.js'
 import { useRoute } from "vue-router";
 import {Icon} from "@iconify/vue";
 import {useSettingStore} from "@/store/setting.js";
@@ -84,6 +85,7 @@ import {useUiStore} from "@/store/ui.js";
 const settingStore = useSettingStore();
 const uiStore = useUiStore();
 const route = useRoute();
+const activeRoute = computed(() => MAILBOX_LIST_ROUTES[mailboxFromRoute(route)] || route.meta.name)
 const logoUrl = `${import.meta.env.BASE_URL}mail.png`
 const titleUsesDisplayFont = computed(() => !/\p{Script=Han}/u.test(settingStore.settings.title || ''))
 
@@ -222,4 +224,17 @@ function openCompose() {
 .scroll {
 
 }
+</style>
+
+
+<style scoped>
+.scroll { width: var(--cm-sidebar-width); background: var(--cm-sidebar); }
+.title { margin: 11px 9px 14px; padding: 0 8px; max-width: calc(var(--cm-sidebar-width) - 18px); }
+.title > div { max-width: calc(var(--cm-sidebar-width) - 62px); }
+.title .logo { width: 31px; height: 31px; }
+.compose-bar { height: 42px; margin: 0 12px 16px; width: calc(100% - 24px); font-weight: 600; }
+.el-menu-item { height: 39px; margin: 3px 10px !important; padding: 10px 12px !important; }
+.el-menu-item :deep(svg) { width: 19px; height: 19px; flex-shrink: 0; }
+.menu-name { margin-left: 12px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.manage-title { margin: 18px 12px 6px; padding: 12px 10px 0; border-top: 1px solid var(--cm-divider); font-size: 12px; font-weight: 500; }
 </style>

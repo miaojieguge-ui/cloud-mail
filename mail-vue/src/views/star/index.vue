@@ -1,5 +1,5 @@
 <template>
-  <emailScroll type="star" ref="scroll"
+  <emailScroll compact-mailbox type="star" ref="scroll"
                :allow-star="false"
                :cancel-success="cancelStar"
                :getEmailList="getEmailList"
@@ -17,7 +17,7 @@ import emailScroll from "@/components/email-scroll/index.vue"
 import {emailDelete} from "@/request/email.js";
 import {starAdd, starCancel, starList} from "@/request/star.js";
 import {useEmailStore} from "@/store/email.js";
-import {defineOptions, onMounted, ref} from "vue";
+import {defineOptions, onMounted, onBeforeUnmount, ref} from "vue";
 import router from "@/router/index.js";
 
 defineOptions({
@@ -28,10 +28,7 @@ const scroll = ref({})
 const emailStore = useEmailStore();
 
 function jumpContent(email) {
-  emailStore.contentData.email = emailStore.toContentEmail(email)
-  emailStore.contentData.delType = 'logic'
-  emailStore.contentData.showStar = true
-  emailStore.contentData.showReply = true
+  emailStore.selectMessage(email, 'starred')
   router.push({name: 'content', params: {mailbox: 'starred'}})
 }
 
@@ -47,5 +44,7 @@ function cancelStar(email) {
 onMounted(() => {
   emailStore.starScroll = scroll
 })
+onBeforeUnmount(() => { if (emailStore.starScroll === scroll.value) emailStore.starScroll = null })
 
 </script>
+

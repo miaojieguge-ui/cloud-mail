@@ -1,4 +1,26 @@
 const en = {
+    selectMessage: 'Select a message',
+    selectMessageHint: 'Choose a message from the list to read it here.',
+    resizeMailbox: 'Resize message list',
+    emailAccounts: 'Email accounts',
+    closePanel: 'Close',
+    switchMailbox: 'Switch mailbox',
+    toggleNavigation: 'Toggle navigation',
+    refreshMailbox: 'Refresh messages',
+    unreadLoadedHint: 'Filters loaded messages only. Load more to see additional messages.',
+    loadedMessages: 'Loaded',
+    unreadOnly: 'Unread',
+    allMessages: 'All',
+    selectLoadedMessages: 'Select loaded messages',
+    messageLoading: 'Loading message',
+    messageUnavailable: 'Unable to display this message. Return to the list and retry.',
+    backToMailbox: 'Back to mailbox',
+    toggleStar: 'Toggle star',
+    markUnreadIndicator: 'Unread message',
+    mailboxFilters: 'Mail filters',
+    switchTheme: 'Switch theme',
+    noUnreadLoaded: 'All loaded messages have been read. Load more to continue.',
+    loadMoreMessages: 'Load more messages',
     inbox: 'Inbox',
     compose: 'Compose',
     drafts: 'Drafts',
@@ -396,3 +418,4 @@ const en = {
 }
 
 export default en
+

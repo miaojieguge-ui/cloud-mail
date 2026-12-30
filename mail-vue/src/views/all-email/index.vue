@@ -201,10 +201,7 @@ function rightSearch(type, value) {
 }
 
 function jumpContent(email) {
-  emailStore.contentData.email = emailStore.toContentEmail(email)
-  emailStore.contentData.delType = 'physics'
-  emailStore.contentData.showStar = false
-  emailStore.contentData.showReply = false
+  emailStore.selectMessage(email, 'all-mail')
   router.push({name: 'content', params: {mailbox: 'all-mail'}})
 }
 
@@ -348,3 +345,4 @@ async function pullLatest() {
   cursor: pointer;
 }
 </style>
+
